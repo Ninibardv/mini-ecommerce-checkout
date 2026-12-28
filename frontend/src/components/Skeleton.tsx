@@ -8,7 +8,8 @@ export function CatalogSkeleton({ label }: SkeletonProps) {
   return (
     <div role="status">
       <span className="sr-only">{label}</span>
-      <div className="grid gap-8 lg:grid-cols-12">
+      <div className="grid gap-4 lg:grid-cols-12 lg:gap-8">
+        <div className={`h-4 w-64 rounded-lg lg:hidden ${block}`} />
         <div className="hidden space-y-4 self-end lg:col-span-4 lg:block">
           <div className={`h-14 rounded-lg ${block}`} />
           <div className={`h-5 w-3/4 rounded-lg ${block}`} />
