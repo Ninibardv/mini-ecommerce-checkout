@@ -104,6 +104,7 @@ Both applications also have `format:check`, `lint`, `typecheck` and `build` scri
 ## Features
 
 - Catalog with categories and stock levels
+- Choice of quantity in the catalog, limited by the stock and the cart
 - Cart with quantities, subtotal and total, kept after a page reload
 - Notices when a price or the stock changed since a product was added
 - Order creation, confirmation page and cancellation that returns the stock

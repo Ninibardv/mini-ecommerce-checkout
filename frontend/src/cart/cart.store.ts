@@ -6,7 +6,7 @@ import { parseCartLines, type CartLine } from './cart-line';
 
 interface CartState {
   lines: CartLine[];
-  add: (product: Product) => void;
+  add: (product: Product, quantity?: number) => void;
   setQuantity: (productId: string, quantity: number) => void;
   acceptPrice: (productId: string, priceCents: number) => void;
   remove: (productId: string) => void;
@@ -19,18 +19,18 @@ export const useCartStore = create<CartState>()(
     (set) => ({
       lines: [],
 
-      add: ({ id, priceCents }) =>
+      add: ({ id, priceCents }, quantity = 1) =>
         set(({ lines }) => {
           const existing = lines.find((line) => line.productId === id);
           return {
             lines: existing
               ? updateLine(lines, id, {
-                  quantity: existing.quantity + 1,
+                  quantity: existing.quantity + quantity,
                   seenPriceCents: priceCents,
                 })
               : [
                   ...lines,
-                  { productId: id, quantity: 1, seenPriceCents: priceCents },
+                  { productId: id, quantity, seenPriceCents: priceCents },
                 ],
           };
         }),

@@ -1,6 +1,7 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { useCartStore } from '../cart/cart.store';
 import { lamp, mockProducts, mug, renderApp } from '../test-utils';
 
 const addMugButton = () =>
@@ -78,6 +79,73 @@ it('does not add more than the available stock', async () => {
   expect(button).toHaveTextContent('No more available');
   expect(button).toHaveFocus();
   expect(screen.getByRole('link', { name: 'Cart 3 items' })).toBeVisible();
+});
+
+describe('quantity in the catalog', () => {
+  const button = (name: string) => screen.getByRole('button', { name });
+  const increase = () => button('Increase quantity of Mug');
+  const quantity = () =>
+    within(screen.getByRole('group', { name: 'Quantity of Mug' })).getByText(
+      /^\d+$/,
+    ).textContent;
+
+  // The first product is the featured one and the others are cards.
+  it.each([
+    ['the featured product', [mug, lamp]],
+    ['a product card', [lamp, mug]],
+  ])('adds the chosen quantity of %s', async (_name, products) => {
+    mockProducts(products);
+    renderApp('/');
+    const add = await addMugButton();
+    expect(quantity()).toBe('1');
+    expect(button('Decrease quantity of Mug')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+
+    await userEvent.click(increase());
+    expect(quantity()).toBe('2');
+    expect(useCartStore.getState().lines).toEqual([]);
+
+    await userEvent.click(add);
+    expect(useCartStore.getState().lines).toMatchObject([
+      { productId: mug.id, quantity: 2 },
+    ]);
+    expect(screen.getByRole('link', { name: 'Cart 2 items' })).toBeVisible();
+    expect(quantity()).toBe('1');
+  });
+
+  it('counts the units already in the cart against the stock', async () => {
+    useCartStore.getState().add(mug);
+    mockProducts([mug]);
+    renderApp('/');
+    const add = await addMugButton();
+
+    await userEvent.click(increase());
+    await userEvent.click(increase());
+    expect(quantity()).toBe('2');
+    expect(increase()).toHaveAttribute('aria-disabled', 'true');
+
+    await userEvent.click(add);
+    await userEvent.click(add);
+    expect(useCartStore.getState().lines).toMatchObject([{ quantity: 3 }]);
+    expect(add).toHaveTextContent('No more available');
+  });
+
+  it('lowers the chosen quantity when the cart leaves less stock', async () => {
+    mockProducts([mug]);
+    renderApp('/');
+    const add = await addMugButton();
+    await userEvent.click(increase());
+    await userEvent.click(increase());
+    expect(quantity()).toBe('3');
+
+    act(() => useCartStore.getState().add(mug, 2));
+    expect(quantity()).toBe('1');
+
+    await userEvent.click(add);
+    expect(useCartStore.getState().lines).toMatchObject([{ quantity: 3 }]);
+  });
 });
 
 it('does not add a product that is out of stock', async () => {

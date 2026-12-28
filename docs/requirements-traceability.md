@@ -28,7 +28,7 @@ Test files are in `backend/test/`, or next to the code in `frontend/src/`.
 
 ### 2. Add and remove items from a shopping cart: Implemented
 
-- **Code:** `frontend/src/cart/cart.store.ts`, `AddToCartButton.tsx` and `CartItemRow.tsx` in `frontend/src/components/`, `frontend/src/pages/CartPage.tsx`
+- **Code:** `frontend/src/cart/cart.store.ts`, `AddToCart.tsx` and `CartItemRow.tsx` in `frontend/src/components/`, `frontend/src/pages/CartPage.tsx`
 - **API and data:** none. The cart is in `localStorage` and is validated when it is read.
 - **Tests:** `cart.store.test.ts` (add, remove, reload, damaged data, another tab); `CartPage.test.tsx` ("removes a product…", "clears the cart…")
 - **Manual check:** add two products, open the cart, remove one, reload the page. The other product is still there.
@@ -36,9 +36,9 @@ Test files are in `backend/test/`, or next to the code in `frontend/src/`.
 
 ### 3. Update item quantities: Implemented
 
-- **Code:** `frontend/src/components/QuantityInput.tsx`, `setQuantity` in `cart.store.ts`, `getMaxQuantity` in `build-cart.ts`
-- **Tests:** `CartPage.test.tsx` ("changes the quantity between one and the available stock"); `build-cart.test.ts` ("limits the quantity by stock and by the API maximum")
-- **Manual check:** use the plus and minus buttons in the cart. Minus stops at 1 and plus stops at the available stock.
+- **Code:** `QuantityInput.tsx` and `AddToCart.tsx` in `frontend/src/components/`, `setQuantity` in `cart.store.ts`, `getMaxQuantity` in `build-cart.ts`
+- **Tests:** `CartPage.test.tsx` ("changes the quantity between one and the available stock"); `CatalogPage.test.tsx` ("quantity in the catalog"); `build-cart.test.ts` ("limits the quantity by stock and by the API maximum")
+- **Manual check:** use the plus and minus buttons in the cart. Minus stops at 1 and plus stops at the available stock. In the catalog, choose 2 and then "Add to cart": the cart has two units.
 - **Limitations:** at most 99 units of one product. The quantity cannot be typed.
 
 ### 4. Calculate the subtotal and total: Implemented
@@ -123,7 +123,7 @@ Test files are in `backend/test/`, or next to the code in `frontend/src/`.
 | -------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | Complete source code in Git      | Implemented | `backend/`, `frontend/`                                                                                                 | Clone the repository                                                                |
 | README with setup instructions   | Implemented | [README.md](../README.md)                                                                                               | Follow it on a clean clone                                                          |
-| Tests                            | Implemented | 91 backend and 77 frontend tests, run by [GitHub Actions](https://github.com/Ninibardv/mini-ecommerce-checkout/actions) | `npm test` in both applications                                                     |
+| Tests                            | Implemented | 91 backend and 81 frontend tests, run by [GitHub Actions](https://github.com/Ninibardv/mini-ecommerce-checkout/actions) | `npm test` in both applications                                                     |
 | Necessary database migrations    | Implemented | `backend/prisma/migrations/`                                                                                            | `npm run db:deploy` on an empty database                                            |
 | Instructions for running locally | Implemented | README, with and without Docker                                                                                         | Follow either section                                                               |
 | Repository access                | Implemented | Public repository on GitHub                                                                                             | Open <https://github.com/Ninibardv/mini-ecommerce-checkout> without being signed in |

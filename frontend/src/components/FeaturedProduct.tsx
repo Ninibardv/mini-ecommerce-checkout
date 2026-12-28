@@ -1,6 +1,6 @@
 import type { Product } from '../api/products';
 import { formatCents } from '../lib/money';
-import { AddToCartButton } from './AddToCartButton';
+import { AddToCart } from './AddToCart';
 import { ProductAvailability } from './ProductAvailability';
 import { ProductPhoto } from './ProductPhoto';
 
@@ -8,12 +8,10 @@ interface FeaturedProductProps {
   product: Product;
 }
 
-const label = 'text-xs tracking-wide text-muted uppercase';
-
 export function FeaturedProduct({ product }: FeaturedProductProps) {
   return (
     <article className="grid gap-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-8">
-      <p className={`${label} max-lg:-mb-2 lg:col-span-4 lg:leading-none`}>
+      <p className="text-2xl leading-tight font-medium tracking-tight text-balance lg:col-span-4 lg:-mt-1 lg:max-w-64 lg:text-3xl lg:leading-tight">
         Discover our workspace essentials
       </p>
       <ProductPhoto
@@ -21,7 +19,9 @@ export function FeaturedProduct({ product }: FeaturedProductProps) {
         className="aspect-square rounded-2xl sm:aspect-[4/3] lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1 lg:aspect-[4/3]"
       />
       <div className="lg:col-span-4 lg:row-start-2 lg:self-end">
-        <p className={`${label} mb-3`}>Featured product</p>
+        <p className="mb-3 text-xs tracking-wide text-muted uppercase">
+          Featured product
+        </p>
         <h2 className="text-4xl leading-none font-medium tracking-tight lg:text-5xl">
           {product.name}
         </h2>
@@ -32,10 +32,9 @@ export function FeaturedProduct({ product }: FeaturedProductProps) {
           {formatCents(product.priceCents)}
         </p>
         <ProductAvailability product={product} />
-        <AddToCartButton
-          product={product}
-          className="mt-5 min-h-13 w-full sm:w-56"
-        />
+        <div className="mt-5 flex items-center gap-3">
+          <AddToCart product={product} className="min-h-13 grow sm:max-w-56" />
+        </div>
       </div>
     </article>
   );

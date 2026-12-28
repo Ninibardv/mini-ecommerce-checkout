@@ -8,6 +8,9 @@ const variants = {
   icon: 'grid size-11 shrink-0 place-items-center rounded-lg hover:bg-tile aria-disabled:bg-transparent aria-disabled:text-ink/30',
   round:
     'grid size-11 shrink-0 place-items-center rounded-full border border-line hover:border-ink aria-disabled:border-line aria-disabled:text-ink/30',
+  // The invisible edge keeps the touch area as large as the other buttons.
+  roundSmall:
+    "relative grid size-8 shrink-0 place-items-center rounded-full border border-line after:absolute after:-inset-1.5 after:content-[''] hover:border-ink aria-disabled:border-line aria-disabled:text-ink/30",
   danger:
     'flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-danger hover:bg-tile',
 };
