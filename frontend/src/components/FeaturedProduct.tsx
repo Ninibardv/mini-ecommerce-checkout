@@ -11,7 +11,7 @@ interface FeaturedProductProps {
 export function FeaturedProduct({ product }: FeaturedProductProps) {
   return (
     <article className="grid gap-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-8">
-      <p className="text-2xl leading-tight font-medium tracking-tight text-balance lg:col-span-4 lg:-mt-1 lg:max-w-64 lg:text-3xl lg:leading-tight">
+      <p className="text-sm font-bold text-muted max-lg:-mb-2 lg:col-span-4 lg:leading-none">
         Discover our workspace essentials
       </p>
       <ProductPhoto
