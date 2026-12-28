@@ -7,3 +7,4 @@ backend/src/generated/
 *.tsbuildinfo
 .DS_Store
 .vscode/
+dist-seed/

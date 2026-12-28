@@ -13,7 +13,7 @@ The final review will decide whether this case needs a separate `503` response o
 
 ## Dependency vulnerabilities
 
-`npm audit` reports vulnerabilities in backend tooling. The list, the possible impact and the remaining checks are in [dependency-audit.md](dependency-audit.md).
+Production dependencies have no known vulnerabilities. `npm audit` still reports 19 moderate entries in backend development tools, explained in [dependency-audit.md](dependency-audit.md).
 
 ## Guest access to orders
 

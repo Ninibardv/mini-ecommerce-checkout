@@ -3,7 +3,16 @@ import prettier from 'eslint-config-prettier';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'src/generated', '*.mjs', '*.js'] },
+  {
+    ignores: [
+      'dist',
+      'dist-seed',
+      'coverage',
+      'src/generated',
+      '*.mjs',
+      '*.js',
+    ],
+  },
   eslint.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
   {

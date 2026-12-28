@@ -107,5 +107,6 @@ The two applications are independent: no shared package and no monorepo tooling.
 
 - Work in agreed stages, with one commit per stage. Do not start the next stage or push without approval.
 - Never run `npm audit fix --force`. Known vulnerabilities are listed in `docs/dependency-audit.md`, other limitations in `docs/known-limitations.md`.
-- Docker commands use only the `checkout` Colima profile, for example `DOCKER_CONTEXT=colima-checkout docker-compose up -d --wait`.
+- Docker commands use only the `checkout` Colima profile, for example `DOCKER_CONTEXT=colima-checkout docker-compose up -d --wait db`.
+- The `migrate` image is the only one with the Prisma CLI. The `api` image must not contain it or any development dependency.
 - Before a commit, run in both applications: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
