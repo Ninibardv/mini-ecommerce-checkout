@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Product } from '../api/products';
+import { countUnits } from './build-cart';
 import { parseCartLines, type CartLine } from './cart-line';
 
 interface CartState {
@@ -56,7 +57,14 @@ export const useCartStore = create<CartState>()(
 );
 
 export function selectItemCount({ lines }: CartState): number {
-  return lines.reduce((count, line) => count + line.quantity, 0);
+  return countUnits(lines);
+}
+
+export function useQuantityInCart(productId: string): number {
+  return useCartStore(
+    ({ lines }) =>
+      lines.find((line) => line.productId === productId)?.quantity ?? 0,
+  );
 }
 
 function updateLine(

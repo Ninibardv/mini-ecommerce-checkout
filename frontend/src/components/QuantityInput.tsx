@@ -1,4 +1,5 @@
 import { Button } from './Button';
+import { MinusIcon, PlusIcon } from './icons';
 
 interface QuantityInputProps {
   productName: string;
@@ -17,29 +18,26 @@ export function QuantityInput({
     <div
       role="group"
       aria-label={`Quantity of ${productName}`}
-      className="flex items-center"
+      className="inline-flex items-center rounded-lg border border-line"
     >
       <Button
-        variant="secondary"
+        variant="icon"
         aria-label={`Decrease quantity of ${productName}`}
         disabled={quantity <= 1}
         onClick={() => onChange(quantity - 1)}
       >
-        −
+        <MinusIcon />
       </Button>
-      <span
-        aria-live="polite"
-        className="min-w-12 text-center font-semibold tabular-nums"
-      >
+      <span aria-live="polite" className="min-w-8 text-center font-medium">
         {quantity}
       </span>
       <Button
-        variant="secondary"
+        variant="icon"
         aria-label={`Increase quantity of ${productName}`}
         disabled={quantity >= max}
         onClick={() => onChange(quantity + 1)}
       >
-        +
+        <PlusIcon />
       </Button>
     </div>
   );

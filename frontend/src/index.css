@@ -1,17 +1,15 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/schibsted-grotesk';
+@import '@fontsource-variable/host-grotesk';
 
 @theme {
-  --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --font-sans: 'Host Grotesk Variable', system-ui, sans-serif;
 
-  --color-ink: #1a1f1d;
-  --color-muted: #59625e;
-  --color-line: #dce1de;
-  --color-tile: #f1f3f2;
-  --color-accent: #1c5f4b;
-  --color-accent-strong: #14483a;
-  --color-notice: #fcf1d8;
-  --color-notice-ink: #654605;
+  --color-ink: #17181b;
+  --color-graphite: #34363b;
+  --color-muted: #62656b;
+  --color-line: #e2e3e5;
+  --color-tile: #f3f3f4;
+  --color-photo: #dfdfe0;
 }
 
 @layer base {
@@ -20,6 +18,6 @@
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-accent;
+    @apply outline-2 outline-offset-2 outline-ink;
   }
 }

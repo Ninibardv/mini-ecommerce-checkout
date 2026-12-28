@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button } from './Button';
+import { WarningIcon } from './icons';
 
 interface CartNoticeProps {
   productName: string;
@@ -11,11 +12,18 @@ export function CartNotice({ productName, children, action }: CartNoticeProps) {
   return (
     <div
       role="status"
-      className="mt-3 flex flex-wrap items-center justify-between gap-x-4 rounded-md bg-notice px-3 py-1 text-sm text-notice-ink"
+      className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl bg-tile p-3 pl-4 text-sm"
     >
-      <p className="py-2">{children}</p>
+      <p className="flex min-h-11 items-center gap-3 font-medium">
+        <WarningIcon />
+        <span>{children}</span>
+      </p>
       {action && (
-        <Button variant="text" onClick={action.onClick}>
+        <Button
+          variant="outline"
+          className="max-sm:w-full"
+          onClick={action.onClick}
+        >
           {action.label} <span className="sr-only">{productName}</span>
         </Button>
       )}

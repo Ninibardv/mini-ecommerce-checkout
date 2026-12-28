@@ -1,16 +1,19 @@
 import { useRef } from 'react';
-import { Link } from 'react-router';
 import { useProducts } from '../api/products';
 import { buildCart } from '../cart/build-cart';
-import { useCartStore } from '../cart/cart.store';
-import { Button } from '../components/Button';
+import { selectItemCount, useCartStore } from '../cart/cart.store';
 import { CartItemRow } from '../components/CartItemRow';
+import { LinkButton } from '../components/LinkButton';
+import { MissingItemRow } from '../components/MissingItemRow';
 import { OrderSummary } from '../components/OrderSummary';
 import { ProductsError } from '../components/ProductsError';
+import { CartSkeleton } from '../components/Skeleton';
 import { StatusMessage } from '../components/StatusMessage';
+import { formatItemCount } from '../lib/plural';
 
 export function CartPage() {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const itemCount = useCartStore(selectItemCount);
   const remove = useCartStore((state) => state.remove);
 
   function handleRemove(productId: string) {
@@ -21,14 +24,19 @@ export function CartPage() {
 
   return (
     <>
-      <title>Cart | Mini Checkout</title>
-      <h1
-        ref={headingRef}
-        tabIndex={-1}
-        className="mb-8 text-3xl font-bold tracking-tight outline-none"
-      >
-        Your cart
-      </h1>
+      <title>Cart | Deskform</title>
+      <div className="mb-8 flex items-baseline gap-4 lg:mb-12">
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-4xl font-medium tracking-tight outline-none lg:text-6xl"
+        >
+          Your cart
+        </h1>
+        {itemCount > 0 && (
+          <p className="text-muted">{formatItemCount(itemCount)}</p>
+        )}
+      </div>
       <CartContent onRemove={handleRemove} />
     </>
   );
@@ -44,18 +52,15 @@ function CartContent({ onRemove }: CartContentProps) {
 
   if (lines.length === 0) {
     return (
-      <StatusMessage title="Your cart is empty">
-        <Link
-          to="/"
-          className="mt-6 inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-strong"
-        >
-          Browse products
-        </Link>
-      </StatusMessage>
+      <StatusMessage
+        title={<p>Nothing on the desk yet</p>}
+        description="Your cart is empty."
+        action={<LinkButton to="/">Browse products</LinkButton>}
+      />
     );
   }
   if (isPending) {
-    return <StatusMessage role="status" title="Loading your cart…" />;
+    return <CartSkeleton label="Loading your cart" />;
   }
   if (!products) {
     return <ProductsError onRetry={() => void refetch()} />;
@@ -64,25 +69,17 @@ function CartContent({ onRemove }: CartContentProps) {
   const cart = buildCart(lines, products);
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem] lg:gap-12">
-      <ul aria-label="Cart items">
+    <div className="grid items-start gap-10 lg:grid-cols-[1fr_24rem] lg:gap-16">
+      <ul aria-label="Cart items" className="border-t border-line">
         {cart.items.map((item) => (
           <CartItemRow key={item.product.id} item={item} onRemove={onRemove} />
         ))}
-        {cart.missingLines.map(({ productId }) => (
-          <li
-            key={productId}
-            className="flex items-center justify-between gap-4 border-b border-line py-6"
-          >
-            <p>This product is no longer sold.</p>
-            <Button
-              variant="text"
-              aria-label="Remove product that is no longer sold"
-              onClick={() => onRemove(productId)}
-            >
-              Remove
-            </Button>
-          </li>
+        {cart.missingLines.map((line) => (
+          <MissingItemRow
+            key={line.productId}
+            line={line}
+            onRemove={onRemove}
+          />
         ))}
       </ul>
       <OrderSummary cart={cart} />

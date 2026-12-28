@@ -8,13 +8,13 @@ import { lamp, mockProducts, mug, renderApp } from '../test-utils';
 const click = (name: string) =>
   userEvent.click(screen.getByRole('button', { name }));
 
-const summary = () => screen.findByRole('region', { name: 'Summary' });
+const summary = () => screen.findByRole('region', { name: 'Order summary' });
 
 it('invites the customer to browse when the cart is empty', async () => {
   mockProducts([mug]);
   renderApp('/cart');
 
-  expect(screen.getByText('Your cart is empty')).toBeVisible();
+  expect(screen.getByText('Your cart is empty.')).toBeVisible();
   await userEvent.click(screen.getByRole('link', { name: 'Browse products' }));
 
   expect(await screen.findByRole('article')).toBeVisible();
@@ -114,15 +114,21 @@ describe('when the catalog changed after the product was added', () => {
 
     expect(screen.getByText(/This product is out of stock/)).toBeVisible();
     expect(useCartStore.getState().lines[0]?.quantity).toBe(3);
+    expect(screen.getByRole('link', { name: 'Cart 3 items' })).toBeVisible();
+    expect(await summary()).toHaveTextContent(
+      'Subtotal (0 items)$0.00Unavailable (3 items)Not includedTotal$0.00',
+    );
   });
 
   it('reports a product that is no longer sold', async () => {
     await openCart([lamp]);
 
-    expect(screen.getByText('This product is no longer sold.')).toBeVisible();
-    expect(await summary()).toHaveTextContent('Total$0.00');
+    expect(screen.getByText('This product is no longer sold')).toBeVisible();
+    expect(await summary()).toHaveTextContent(
+      'Subtotal (0 items)$0.00Unavailable (3 items)Not includedTotal$0.00',
+    );
 
     await click('Remove product that is no longer sold');
-    expect(screen.getByText('Your cart is empty')).toBeVisible();
+    expect(screen.getByText('Your cart is empty.')).toBeVisible();
   });
 });

@@ -5,14 +5,18 @@ export interface CartItem {
   line: CartLine;
   product: Product;
   lineTotalCents: number;
+  isOutOfStock: boolean;
   exceedsStock: boolean;
   priceChanged: boolean;
 }
 
 export interface Cart {
   items: CartItem[];
+  // Lines whose product is no longer in the catalog.
   missingLines: CartLine[];
-  itemCount: number;
+  // Counts units. Unavailable units are not part of the totals.
+  availableCount: number;
+  unavailableCount: number;
   subtotalCents: number;
   totalCents: number;
 }
@@ -26,20 +30,16 @@ export function buildCart(lines: CartLine[], products: Product[]): Cart {
 
   for (const line of lines) {
     const product = productsById.get(line.productId);
-    if (!product) {
+    if (product) {
+      items.push(buildCartItem(line, product));
+    } else {
       missingLines.push(line);
-      continue;
     }
-    items.push({
-      line,
-      product,
-      lineTotalCents: product.priceCents * line.quantity,
-      exceedsStock: line.quantity > product.stock,
-      priceChanged: line.seenPriceCents !== product.priceCents,
-    });
   }
 
-  const subtotalCents = items.reduce(
+  const availableItems = items.filter((item) => !item.isOutOfStock);
+  const availableCount = countUnits(availableItems.map(({ line }) => line));
+  const subtotalCents = availableItems.reduce(
     (sum, item) => sum + item.lineTotalCents,
     0,
   );
@@ -47,12 +47,30 @@ export function buildCart(lines: CartLine[], products: Product[]): Cart {
   return {
     items,
     missingLines,
-    itemCount: items.reduce((count, { line }) => count + line.quantity, 0),
+    availableCount,
+    unavailableCount: countUnits(lines) - availableCount,
     subtotalCents,
     totalCents: subtotalCents,
   };
 }
 
+export function countUnits(lines: CartLine[]): number {
+  return lines.reduce((count, line) => count + line.quantity, 0);
+}
+
 export function getMaxQuantity(product: Product): number {
   return Math.min(product.stock, MAX_QUANTITY);
+}
+
+function buildCartItem(line: CartLine, product: Product): CartItem {
+  const isOutOfStock = product.stock === 0;
+
+  return {
+    line,
+    product,
+    lineTotalCents: product.priceCents * line.quantity,
+    isOutOfStock,
+    exceedsStock: !isOutOfStock && line.quantity > product.stock,
+    priceChanged: line.seenPriceCents !== product.priceCents,
+  };
 }

@@ -7,11 +7,11 @@ interface ProductsErrorProps {
 
 export function ProductsError({ onRetry }: ProductsErrorProps) {
   return (
-    <StatusMessage role="alert" title="Products could not be loaded">
-      <p className="mt-2 mb-6 text-muted">
-        Check your connection, then try again.
-      </p>
-      <Button onClick={onRetry}>Try again</Button>
-    </StatusMessage>
+    <StatusMessage
+      role="alert"
+      title={<p>Products could not be loaded</p>}
+      description="Check your connection, then try again."
+      action={<Button onClick={onRetry}>Try again</Button>}
+    />
   );
 }

@@ -16,7 +16,8 @@ it('calculates line totals, the subtotal and the total in cents', () => {
 
   expect(cart.items.map((item) => item.lineTotalCents)).toEqual([3897, 7998]);
   expect(cart).toMatchObject({
-    itemCount: 5,
+    availableCount: 5,
+    unavailableCount: 0,
     subtotalCents: 11895,
     totalCents: 11895,
   });
@@ -44,7 +45,28 @@ it('leaves products that are no longer sold out of the total', () => {
   const cart = buildCart([line(mug.id, 1, 1299), missing], [mug]);
 
   expect(cart.missingLines).toEqual([missing]);
-  expect(cart).toMatchObject({ itemCount: 1, totalCents: 1299 });
+  expect(cart).toMatchObject({
+    availableCount: 1,
+    unavailableCount: 2,
+    totalCents: 1299,
+  });
+});
+
+it('leaves products that are out of stock out of the total', () => {
+  const cart = buildCart(
+    [line(mug.id, 1, 1299), line(lamp.id, 2, 3999)],
+    [mug, { ...lamp, stock: 0 }],
+  );
+
+  expect(cart.items[1]).toMatchObject({
+    isOutOfStock: true,
+    exceedsStock: false,
+  });
+  expect(cart).toMatchObject({
+    availableCount: 1,
+    unavailableCount: 2,
+    totalCents: 1299,
+  });
 });
 
 it('limits the quantity by stock and by the API maximum', () => {

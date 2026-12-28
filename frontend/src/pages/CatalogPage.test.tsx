@@ -22,7 +22,7 @@ it('shows products from the API', async () => {
     'src',
     '/products/mug.jpg',
   );
-  expect(screen.queryByText('Loading products…')).not.toBeInTheDocument();
+  expect(screen.queryByText('Loading products')).not.toBeInTheDocument();
 });
 
 it('shows an error and loads the products after a retry', async () => {
