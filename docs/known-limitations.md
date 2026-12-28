@@ -21,3 +21,12 @@ There are no user accounts. The browser keeps the order token in `localStorage`:
 
 - Clearing browser data or switching devices permanently removes access to the order.
 - A cross-site scripting vulnerability in the frontend would expose the token.
+- An order page opens only from its address. There is no list of past orders.
+
+## Changing the cart after an unconfirmed order
+
+When the response to a create request is lost, the browser cannot know whether the order exists. Repeating the request with the same cart is safe. If the customer changes the cart instead, the next request is a separate order, and the first one may also exist without the customer being able to open or cancel it. The checkout page warns about this before a retry.
+
+## Ordering needs a secure address
+
+The idempotency key is created with `crypto.randomUUID`, which browsers offer only on HTTPS and on `localhost`. Opening the shop over plain HTTP by an IP address shows the catalog and the cart, but orders cannot be placed.

@@ -13,7 +13,7 @@ it('shows products from the API', async () => {
   expect(screen.getByRole('status')).toHaveTextContent('Loading products');
   const [card] = await screen.findAllByRole('article');
 
-  expect(fetchMock).toHaveBeenCalledWith('/api/products');
+  expect(fetchMock).toHaveBeenCalledWith('/api/products', expect.anything());
   expect(screen.getAllByRole('article')).toHaveLength(2);
   expect(card).toHaveTextContent('Featured product');
   expect(screen.getAllByText('Featured product')).toHaveLength(1);

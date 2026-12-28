@@ -22,6 +22,7 @@ Do not change the architecture below without the owner's agreement.
 - `backend/test/`: integration tests
 - `frontend/src/api/`: HTTP client and query hooks
 - `frontend/src/cart/`: cart store and calculations
+- `frontend/src/orders/`: saved order tokens and the unconfirmed order
 - `frontend/src/pages/`, `frontend/src/components/`, `frontend/src/lib/`
 - `frontend/public/products/`: product images, described in `docs/image-credits.md`
 
@@ -61,6 +62,8 @@ The two applications are independent: no shared package and no monorepo tooling.
 - Repeating the request for a cancelled order returns that cancelled order and never creates a new one.
 - A failed attempt rolls back and does not use up the key.
 - The client saves the key and token in `localStorage` before sending, and reuses them after a network error or page reload until the outcome is known. A changed cart gets a new pair.
+- The outcome is known only after a success or an error response below 500 with an error code. Anything else keeps the pair and offers a retry.
+- A retry repeats the saved request exactly, including its old total, and stays possible when the cart reports a stock or price problem: the unconfirmed order may have caused it.
 - Raw SQL is always parameterized with Prisma tagged templates. Never use `$queryRawUnsafe` or `$executeRawUnsafe`.
 
 ## API rules

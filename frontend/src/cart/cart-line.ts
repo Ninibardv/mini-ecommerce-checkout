@@ -1,3 +1,5 @@
+import { isPositiveInteger, isRecord, UUID_PATTERN } from '../lib/validation';
+
 export interface CartLine {
   productId: string;
   quantity: number;
@@ -6,8 +8,6 @@ export interface CartLine {
 }
 
 export const MAX_QUANTITY = 99;
-
-const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 // localStorage can be edited or damaged, so keep only the lines that are valid.
 export function parseCartLines(saved: unknown): CartLine[] {
@@ -34,12 +34,4 @@ function isCartLine(value: unknown): value is CartLine {
     value.quantity <= MAX_QUANTITY &&
     isPositiveInteger(value.seenPriceCents)
   );
-}
-
-function isPositiveInteger(value: unknown): value is number {
-  return Number.isSafeInteger(value) && Number(value) > 0;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
 }

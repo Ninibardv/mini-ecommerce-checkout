@@ -13,6 +13,7 @@ import { ProductsError } from '../components/ProductsError';
 import { CartSkeleton } from '../components/Skeleton';
 import { StatusMessage } from '../components/StatusMessage';
 import { formatItemCount } from '../lib/plural';
+import { findUnconfirmedOrder } from '../orders/pending-order';
 
 export function CartPage() {
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -82,7 +83,12 @@ export function CartPage() {
         )}
         {cart && <CartItems cart={cart} onRemove={handleRemove} />}
       </section>
-      {cart && <OrderSummary cart={cart} />}
+      {cart && (
+        <OrderSummary
+          cart={cart}
+          isUnconfirmed={findUnconfirmedOrder(lines) !== null}
+        />
+      )}
       {cart && <CartBanner />}
     </div>
   );

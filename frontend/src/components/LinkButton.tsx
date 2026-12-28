@@ -1,9 +1,13 @@
 import { Link, type LinkProps } from 'react-router';
 
-export function LinkButton(props: Omit<LinkProps, 'className'>) {
+interface LinkButtonProps extends LinkProps {
+  className?: string;
+}
+
+export function LinkButton({ className = '', ...props }: LinkButtonProps) {
   return (
     <Link
-      className="inline-flex min-h-11 items-center rounded-lg bg-ink px-5 text-sm font-medium text-white transition-[background-color] hover:bg-graphite"
+      className={`inline-flex min-h-11 items-center justify-center rounded-lg bg-ink px-5 text-sm font-medium text-white transition-[background-color] hover:bg-graphite ${className}`}
       {...props}
     />
   );

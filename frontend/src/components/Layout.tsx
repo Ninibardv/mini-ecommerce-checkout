@@ -3,15 +3,15 @@ import {
   NavLink,
   Outlet,
   ScrollRestoration,
-  useMatch,
+  useLocation,
 } from 'react-router';
 import { selectItemCount, useCartStore } from '../cart/cart.store';
-import { CheckoutSteps } from './CheckoutSteps';
+import { CheckoutSteps, type CheckoutStep } from './CheckoutSteps';
 import { BagIcon } from './icons';
 
 export function Layout() {
   const itemCount = useCartStore(selectItemCount);
-  const isCart = useMatch('/cart') !== null;
+  const step = findCheckoutStep(useLocation().pathname);
 
   return (
     <>
@@ -22,11 +22,11 @@ export function Layout() {
         Skip to content
       </a>
       <header
-        className={`sticky top-0 z-10 bg-white ${isCart ? 'border-b border-line' : ''}`}
+        className={`sticky top-0 z-10 bg-white ${step ? 'border-b border-line' : ''}`}
       >
         <div className="relative mx-auto flex h-18 max-w-[90rem] items-stretch px-4 sm:px-8 lg:h-22 lg:px-12">
           <div
-            className={`flex items-center xl:w-52 ${isCart ? '' : 'border-r border-line pr-4 sm:pr-8 xl:pr-0'}`}
+            className={`flex items-center xl:w-52 ${step ? '' : 'border-r border-line pr-4 sm:pr-8 xl:pr-0'}`}
           >
             <Link
               to="/"
@@ -39,9 +39,9 @@ export function Layout() {
             aria-label="Main"
             className="flex grow items-center justify-between pl-4 font-medium sm:pl-8 xl:pl-12"
           >
-            {isCart ? (
+            {step ? (
               <div className="absolute left-1/2 -translate-x-1/2 max-md:hidden">
-                <CheckoutSteps current="Cart" />
+                <CheckoutSteps current={step} />
               </div>
             ) : (
               <NavLink
@@ -57,7 +57,7 @@ export function Layout() {
               className="ml-auto flex min-h-11 items-center gap-2 underline-offset-4 hover:underline"
             >
               <BagIcon />
-              <span className={isCart ? 'sr-only' : 'max-sm:sr-only'}>
+              <span className={step ? 'sr-only' : 'max-sm:sr-only'}>
                 Cart
               </span>{' '}
               <span
@@ -73,9 +73,9 @@ export function Layout() {
             </Link>
           </nav>
         </div>
-        {isCart && (
+        {step && (
           <div className="pb-4 md:hidden">
-            <CheckoutSteps current="Cart" />
+            <CheckoutSteps current={step} />
           </div>
         )}
       </header>
@@ -89,4 +89,11 @@ export function Layout() {
       <ScrollRestoration />
     </>
   );
+}
+
+function findCheckoutStep(pathname: string): CheckoutStep | undefined {
+  if (pathname === '/cart') return 'Cart';
+  if (pathname === '/checkout') return 'Checkout';
+  if (pathname.startsWith('/orders/')) return 'Confirmation';
+  return undefined;
 }

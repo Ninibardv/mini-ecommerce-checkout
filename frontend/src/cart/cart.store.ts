@@ -59,6 +59,15 @@ export const useCartStore = create<CartState>()(
   ),
 );
 
+// Without this, a second tab could order again a cart that was already ordered.
+export function syncCartBetweenTabs(): void {
+  window.addEventListener('storage', ({ key }) => {
+    if (key === 'cart') {
+      void useCartStore.persist.rehydrate();
+    }
+  });
+}
+
 export function selectItemCount({ lines }: CartState): number {
   return countUnits(lines);
 }

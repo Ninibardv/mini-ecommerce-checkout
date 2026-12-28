@@ -46,6 +46,14 @@ export function ChevronIcon() {
   );
 }
 
+export function CheckIcon() {
+  return (
+    <Icon>
+      <path d="m6 10.5 2.75 2.75L14 7.5" />
+    </Icon>
+  );
+}
+
 export function PlusIcon() {
   return (
     <Icon>

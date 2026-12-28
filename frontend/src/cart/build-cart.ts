@@ -19,6 +19,8 @@ export interface Cart {
   unavailableCount: number;
   subtotalCents: number;
   totalCents: number;
+  // The customer has to resolve something before ordering.
+  hasProblems: boolean;
 }
 
 export function buildCart(lines: CartLine[], products: Product[]): Cart {
@@ -51,10 +53,15 @@ export function buildCart(lines: CartLine[], products: Product[]): Cart {
     unavailableCount: countUnits(lines) - availableCount,
     subtotalCents,
     totalCents: subtotalCents,
+    hasProblems:
+      missingLines.length > 0 ||
+      items.some(
+        (item) => item.isOutOfStock || item.exceedsStock || item.priceChanged,
+      ),
   };
 }
 
-export function countUnits(lines: CartLine[]): number {
+export function countUnits(lines: Pick<CartLine, 'quantity'>[]): number {
   return lines.reduce((count, line) => count + line.quantity, 0);
 }
 

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { lamp, mug } from '../test-utils';
-import { selectItemCount, useCartStore } from './cart.store';
+import {
+  selectItemCount,
+  syncCartBetweenTabs,
+  useCartStore,
+} from './cart.store';
 
 const cart = () => useCartStore.getState();
 
@@ -79,4 +83,14 @@ describe('after a page reload', () => {
 
     expect(cart().lines).toEqual([mugLine]);
   });
+});
+
+it('follows changes made in another tab', () => {
+  syncCartBetweenTabs();
+  cart().add(mug);
+
+  localStorage.setItem('cart', save([]));
+  window.dispatchEvent(new StorageEvent('storage', { key: 'cart' }));
+
+  expect(cart().lines).toEqual([]);
 });
