@@ -23,13 +23,17 @@ Do not change the architecture below without the owner's agreement.
 - `frontend/src/api/`: HTTP client and query hooks
 - `frontend/src/cart/`: cart store and calculations
 - `frontend/src/pages/`, `frontend/src/components/`, `frontend/src/lib/`
+- `frontend/public/products/`: product photos, with sources in `docs/image-credits.md`
 
 The two applications are independent: no shared package and no monorepo tooling.
 
 ## Architecture rules
 
 - Controllers handle HTTP only. Services hold business logic and use `PrismaService` directly, without a repository layer.
-- The cart lives in the browser and stores only product ids and quantities.
+- The cart lives in the browser and stores product ids, quantities and the last price the customer saw. That price is used only to report a price change, never to calculate.
+- `buildCart` is the only place in the frontend that calculates totals. It always uses current prices from the API.
+- The cart never changes a chosen quantity by itself. It reports the problem and lets the customer decide.
+- Data from `localStorage` is validated before use.
 - The database is the only source of prices and stock. Client prices are never used in a calculation.
 - Money is an integer number of USD cents in fields named `*Cents`. Format it only for display.
 - `subtotalCents` equals `totalCents`: there is no tax or shipping.
@@ -71,6 +75,12 @@ The two applications are independent: no shared package and no monorepo tooling.
 - Prefer small functions and early returns. Add an abstraction only when it has a second real use.
 - Comment only to explain why, when the code cannot show it.
 - Prettier and ESLint must pass.
+
+## Interface
+
+- Light mode, neutral colors and one accent. Design tokens are in the `@theme` block of `frontend/src/index.css`: use them instead of new color values.
+- Everything works with a keyboard, has a visible focus state and an accessible name that starts with the visible text.
+- Images and fonts are served by the application, never by an external service.
 
 ## Naming
 

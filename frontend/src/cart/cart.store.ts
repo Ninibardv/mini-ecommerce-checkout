@@ -1,0 +1,70 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import type { Product } from '../api/products';
+import { parseCartLines, type CartLine } from './cart-line';
+
+interface CartState {
+  lines: CartLine[];
+  add: (product: Product) => void;
+  setQuantity: (productId: string, quantity: number) => void;
+  acceptPrice: (productId: string, priceCents: number) => void;
+  remove: (productId: string) => void;
+}
+
+export const useCartStore = create<CartState>()(
+  persist(
+    (set) => ({
+      lines: [],
+
+      add: ({ id, priceCents }) =>
+        set(({ lines }) => {
+          const existing = lines.find((line) => line.productId === id);
+          return {
+            lines: existing
+              ? updateLine(lines, id, {
+                  quantity: existing.quantity + 1,
+                  seenPriceCents: priceCents,
+                })
+              : [
+                  ...lines,
+                  { productId: id, quantity: 1, seenPriceCents: priceCents },
+                ],
+          };
+        }),
+
+      setQuantity: (productId, quantity) =>
+        set(({ lines }) => ({
+          lines: updateLine(lines, productId, { quantity }),
+        })),
+
+      acceptPrice: (productId, priceCents) =>
+        set(({ lines }) => ({
+          lines: updateLine(lines, productId, { seenPriceCents: priceCents }),
+        })),
+
+      remove: (productId) =>
+        set(({ lines }) => ({
+          lines: lines.filter((line) => line.productId !== productId),
+        })),
+    }),
+    {
+      name: 'cart',
+      partialize: ({ lines }) => ({ lines }),
+      merge: (saved, current) => ({ ...current, lines: parseCartLines(saved) }),
+    },
+  ),
+);
+
+export function selectItemCount({ lines }: CartState): number {
+  return lines.reduce((count, line) => count + line.quantity, 0);
+}
+
+function updateLine(
+  lines: CartLine[],
+  productId: string,
+  changes: Partial<CartLine>,
+): CartLine[] {
+  return lines.map((line) =>
+    line.productId === productId ? { ...line, ...changes } : line,
+  );
+}

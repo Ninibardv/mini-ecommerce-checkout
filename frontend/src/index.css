@@ -1,1 +1,25 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/schibsted-grotesk';
+
+@theme {
+  --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+
+  --color-ink: #1a1f1d;
+  --color-muted: #59625e;
+  --color-line: #dce1de;
+  --color-tile: #f1f3f2;
+  --color-accent: #1c5f4b;
+  --color-accent-strong: #14483a;
+  --color-notice: #fcf1d8;
+  --color-notice-ink: #654605;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
