@@ -44,7 +44,8 @@ The two applications are independent: no shared package and no monorepo tooling.
 - The browser creates a token before the first create request: 32 random bytes from `crypto.getRandomValues`, base64url without padding (exactly 43 characters). The client creates it so that it is not lost when a response is lost.
 - It is sent only in the `X-Order-Token` header, for creating, reading and cancelling an order. The format and length are strictly validated.
 - The database stores only its SHA-256 hash as lowercase hex. Hashes are compared with `timingSafeEqual`.
-- The token never appears in logs, error responses or URLs.
+- The token and its hash never appear in logs, error responses or URLs.
+- Creating: a missing or malformed `X-Order-Token` or `Idempotency-Key` header returns `400 VALIDATION_ERROR`.
 - Reading or cancelling: a missing token returns `401`. A malformed or wrong token returns the same `404` as an order that does not exist.
 
 ### Idempotent order creation

@@ -13,6 +13,8 @@ export class PrismaService
       adapter: new PrismaPg({
         connectionString: config.getOrThrow<string>('DATABASE_URL'),
       }),
+      // Other formats can include query arguments in error messages and logs.
+      errorFormat: 'minimal',
     });
   }
 

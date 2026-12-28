@@ -12,7 +12,9 @@ export async function createTestApp(): Promise<INestApplication<Server>> {
 
   const app = module.createNestApplication<INestApplication<Server>>();
   setupApp(app);
-  return app.init();
+  // Parallel requests need one server that is already listening.
+  await app.listen(0, '127.0.0.1');
+  return app;
 }
 
 export async function clearDatabase(prisma: PrismaService): Promise<void> {
