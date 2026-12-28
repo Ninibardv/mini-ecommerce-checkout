@@ -16,7 +16,7 @@ export function FeaturedProduct({ product }: FeaturedProductProps) {
         className="aspect-square rounded-2xl sm:aspect-[4/3] lg:order-last lg:col-span-8 lg:aspect-[4/3]"
       />
       <div className="lg:col-span-4 lg:self-end">
-        <h2 className="text-4xl leading-none font-medium tracking-tight lg:text-6xl">
+        <h2 className="text-4xl leading-none font-medium tracking-tight lg:text-5xl">
           {product.name}
         </h2>
         <p className="mt-4 max-w-sm text-pretty text-muted lg:text-lg">

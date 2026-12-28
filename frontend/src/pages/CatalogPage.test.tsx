@@ -90,3 +90,50 @@ it('does not add a product that is out of stock', async () => {
   expect(button).toHaveAttribute('aria-disabled', 'true');
   expect(screen.getByRole('link', { name: 'Cart 0 items' })).toBeVisible();
 });
+
+it('shows only the products of the chosen category', async () => {
+  const headphones = {
+    ...lamp,
+    id: '6f1d3c52-0c1e-4b57-9a35-1f0f4a7f0005',
+    name: 'Headphones',
+  };
+  mockProducts([headphones, mug]);
+  renderApp('/');
+  const categories = screen.getByRole('navigation', { name: 'Categories' });
+  await screen.findByRole('heading', { name: 'Mug' });
+
+  await userEvent.click(
+    within(categories).getByRole('link', { name: 'Audio' }),
+  );
+
+  expect(screen.getByRole('heading', { name: 'Headphones' })).toBeVisible();
+  expect(screen.queryByRole('heading', { name: 'Mug' })).toBeNull();
+  expect(
+    within(categories).getByRole('link', { current: 'page' }),
+  ).toHaveTextContent('Audio');
+
+  await userEvent.click(
+    within(categories).getByRole('link', { name: 'All products' }),
+  );
+
+  expect(screen.getByRole('heading', { name: 'Mug' })).toBeVisible();
+});
+
+it('shows all products when the category in the address is unknown', async () => {
+  mockProducts([lamp, mug]);
+  renderApp('/?category=unknown');
+
+  expect(await screen.findAllByRole('article')).toHaveLength(2);
+});
+
+it('marks the products link as current only in the catalog', async () => {
+  mockProducts([mug]);
+  renderApp('/?category=audio');
+  const products = screen.getByRole('link', { name: 'Products' });
+
+  expect(products).toHaveAttribute('aria-current', 'page');
+
+  await userEvent.click(screen.getByRole('link', { name: 'Cart 0 items' }));
+
+  expect(products).not.toHaveAttribute('aria-current');
+});

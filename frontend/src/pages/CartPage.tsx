@@ -69,7 +69,7 @@ function CartContent({ onRemove }: CartContentProps) {
   const cart = buildCart(lines, products);
 
   return (
-    <div className="grid items-start gap-10 lg:grid-cols-[1fr_24rem] lg:gap-16">
+    <div className="grid items-start gap-10 xl:grid-cols-[1fr_24rem] xl:gap-16">
       <ul aria-label="Cart items" className="border-t border-line">
         {cart.items.map((item) => (
           <CartItemRow key={item.product.id} item={item} onRemove={onRemove} />

@@ -1,23 +1,40 @@
+import { useSearchParams } from 'react-router';
 import { useProducts } from '../api/products';
+import { CategoryNav } from '../components/CategoryNav';
 import { FeaturedProduct } from '../components/FeaturedProduct';
 import { ProductCard } from '../components/ProductCard';
 import { ProductsError } from '../components/ProductsError';
 import { CatalogSkeleton } from '../components/Skeleton';
 import { StatusMessage } from '../components/StatusMessage';
+import {
+  type Category,
+  filterByCategory,
+  findCategory,
+} from '../lib/categories';
 
 export function CatalogPage() {
+  const [searchParams] = useSearchParams();
+  const category = findCategory(searchParams.get('category'));
+
   return (
-    <>
-      <title>Workspace accessories | Deskform</title>
-      <h1 className="mb-8 max-w-xl text-lg text-balance text-muted lg:mb-12 lg:text-xl">
-        Workspace and technology accessories for a clear desk
-      </h1>
-      <ProductList />
-    </>
+    <div className="xl:grid xl:min-h-[calc(100dvh-16rem)] xl:grid-cols-[13rem_1fr] xl:gap-12">
+      <title>{`${category?.name ?? 'Workspace accessories'} | Deskform`}</title>
+      <div className="-mx-4 -mt-4 mb-8 sm:-mx-8 lg:-mx-12 lg:-mt-8 xl:mx-0 xl:-mt-14 xl:-mb-28 xl:border-r xl:border-line xl:pt-14">
+        <CategoryNav activeSlug={category?.slug} />
+      </div>
+      <div className="min-w-0">
+        <h1 className="sr-only">{category?.name ?? 'All products'}</h1>
+        <ProductList category={category} />
+      </div>
+    </div>
   );
 }
 
-function ProductList() {
+interface ProductListProps {
+  category: Category | undefined;
+}
+
+function ProductList({ category }: ProductListProps) {
   const { data: products, isPending, refetch } = useProducts();
 
   if (isPending) {
@@ -27,7 +44,7 @@ function ProductList() {
     return <ProductsError onRetry={() => void refetch()} />;
   }
 
-  const [featured, ...others] = products;
+  const [featured, ...others] = filterByCategory(products, category);
 
   if (!featured) {
     return <StatusMessage title={<p>No products yet</p>} />;

@@ -81,6 +81,7 @@ The two applications are independent: no shared package and no monorepo tooling.
 
 - The shop is called Deskform and sells workspace and technology accessories.
 - Light mode and monochrome: white and light gray surfaces, graphite text, black primary buttons. Product images are the visual focus. Design tokens are in the `@theme` block of `frontend/src/index.css`: use them instead of new color values.
+- Categories are a presentation detail: `frontend/src/lib/categories.ts` assigns products by id, and the chosen one is in the `category` query parameter. The API has no category field.
 - Everything works with a keyboard, has a visible focus state and an accessible name that starts with the visible text.
 - Images and fonts are served by the application, never by an external service.
 

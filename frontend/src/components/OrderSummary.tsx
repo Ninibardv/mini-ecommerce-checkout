@@ -14,7 +14,7 @@ export function OrderSummary({ cart }: OrderSummaryProps) {
   return (
     <section
       aria-labelledby="summary-heading"
-      className="rounded-2xl bg-tile p-6 sm:p-8 lg:sticky lg:top-32"
+      className="rounded-2xl bg-tile p-6 sm:p-8 xl:sticky xl:top-32"
     >
       <h2 id="summary-heading" className="text-xl font-medium">
         Order summary
