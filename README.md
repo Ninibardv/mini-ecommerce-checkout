@@ -16,6 +16,13 @@ The focus is on what can go wrong in a checkout: two customers buying the last i
   <img src="docs/screenshots/mobile-order.jpg" alt="Order on a phone" width="240">
 </p>
 
+## Requirements covered
+
+- **Core:** product catalog, adding and removing cart items, quantities, subtotal and total, order creation, orders and items saved in PostgreSQL
+- **Bonus:** stock levels, no overselling, order statuses, concurrent purchases, database transactions, prices calculated on the server
+
+[Requirements traceability](docs/requirements-traceability.md) lists the code, tests and a manual check for each one.
+
 ## Run with Docker
 
 Requires Docker with Compose.
