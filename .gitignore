@@ -8,3 +8,6 @@ backend/src/generated/
 .DS_Store
 .vscode/
 dist-seed/
+
+# Temporary screenshots
+/screenshots/

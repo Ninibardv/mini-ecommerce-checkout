@@ -99,7 +99,7 @@ cd backend && npm test     # unit tests, and integration tests on PostgreSQL
 cd frontend && npm test    # cart logic and pages in jsdom
 ```
 
-Both applications also have `format:check`, `lint`, `typecheck` and `build` scripts. GitHub Actions runs all of them, plus the migrations and the seed, on every push to `main` and every pull request.
+Both applications also have `format:check`, `lint`, `typecheck` and `build` scripts. GitHub Actions runs all of them, plus the migrations, the seed and a start of the Docker setup, on every push to `main` and every pull request.
 
 ## Features
 
@@ -131,6 +131,8 @@ Browser ── nginx ─┬─ static files
 - **Backend:** controllers handle HTTP, services hold the business rules and use Prisma directly. A repository layer would only repeat Prisma's API here.
 - **Frontend:** TanStack Query holds server data and Zustand holds the cart. Totals are calculated in one place, `buildCart`, always from current API prices.
 - **Data:** orders keep a copy of the product name and price, so later product changes do not alter them. Money is an integer number of cents.
+
+More detail: [architecture](docs/architecture.md).
 
 ## API
 
@@ -176,6 +178,7 @@ Example request body for `POST /orders`:
 
 - An order opens only from its address, in the browser that placed it. Clearing the browser data removes access.
 - Orders can be placed only over HTTPS or on `localhost`, because browsers restrict `crypto.randomUUID`.
+- There is no rate limiting, so a script could order the whole stock.
 - Under heavy load, a request that waits too long for the database fails with `500`. It is rolled back and safe to repeat.
 - Categories are assigned in the frontend, since the API has no category field.
 - `npm audit` reports 19 moderate entries, all in development tools.
