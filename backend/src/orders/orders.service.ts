@@ -1,7 +1,7 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { isUUID } from 'class-validator';
 import { ApiException } from '../common/api.exception';
-import { Prisma } from '../generated/prisma/client';
+import { OrderStatus, Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { hashAccessToken, hashesMatch, isAccessToken } from './access-token';
 import { CreateOrderDto, OrderItemDto } from './dto/create-order.dto';
@@ -21,6 +21,14 @@ const withItems = {
   items: { orderBy: { productName: 'asc' } },
 } satisfies Prisma.OrderInclude;
 
+const transactionOptions = {
+  // Each statement must see what other requests committed while this one waited
+  // for a lock.
+  isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
+  maxWait: 5_000,
+  timeout: 10_000,
+};
+
 @Injectable()
 export class OrdersService {
   constructor(private readonly prisma: PrismaService) {}
@@ -32,42 +40,33 @@ export class OrdersService {
   ): Promise<OrderResponse> {
     const accessTokenHash = hashAccessToken(accessToken);
 
-    const order = await this.prisma.$transaction(
-      async (tx) => {
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${idempotencyKey}, 0))`;
+    const order = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${idempotencyKey}, 0))`;
 
-        const existing = await tx.order.findUnique({
-          where: { idempotencyKey },
-          include: withItems,
-        });
-        if (existing) {
-          assertSameRequest(existing, request, accessTokenHash);
-          return existing;
-        }
+      const existing = await tx.order.findUnique({
+        where: { idempotencyKey },
+        include: withItems,
+      });
+      if (existing) {
+        assertSameRequest(existing, request, accessTokenHash);
+        return existing;
+      }
 
-        const items = await reserveStock(tx, request.items);
-        const subtotalCents = calculateSubtotalCents(items);
-        assertExpectedTotal(request.expectedTotalCents, subtotalCents);
+      const items = await reserveStock(tx, request.items);
+      const subtotalCents = calculateSubtotalCents(items);
+      assertExpectedTotal(request.expectedTotalCents, subtotalCents);
 
-        return tx.order.create({
-          data: {
-            idempotencyKey,
-            accessTokenHash,
-            subtotalCents,
-            totalCents: subtotalCents,
-            items: { create: items },
-          },
-          include: withItems,
-        });
-      },
-      {
-        // Each statement must see what other requests committed while this one
-        // waited for a lock.
-        isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
-        maxWait: 5_000,
-        timeout: 10_000,
-      },
-    );
+      return tx.order.create({
+        data: {
+          idempotencyKey,
+          accessTokenHash,
+          subtotalCents,
+          totalCents: subtotalCents,
+          items: { create: items },
+        },
+        include: withItems,
+      });
+    }, transactionOptions);
 
     return toOrderResponse(order);
   }
@@ -76,6 +75,44 @@ export class OrdersService {
     id: string,
     accessToken: string | undefined,
   ): Promise<OrderResponse> {
+    return toOrderResponse(await this.findAuthorized(id, accessToken));
+  }
+
+  async cancel(
+    id: string,
+    accessToken: string | undefined,
+  ): Promise<OrderResponse> {
+    const order = await this.findAuthorized(id, accessToken);
+
+    await this.prisma.$transaction(async (tx) => {
+      // Only one request can change the status, so stock is returned only once.
+      const { count } = await tx.order.updateMany({
+        where: { id, status: OrderStatus.CONFIRMED },
+        data: { status: OrderStatus.CANCELLED },
+      });
+      if (count === 0) {
+        throw new ApiException(
+          HttpStatus.CONFLICT,
+          'ORDER_NOT_CANCELLABLE',
+          'The order is already cancelled',
+        );
+      }
+
+      for (const item of sortByProductId(order.items)) {
+        await tx.product.update({
+          where: { id: item.productId },
+          data: { stock: { increment: item.quantity } },
+        });
+      }
+    }, transactionOptions);
+
+    return toOrderResponse({ ...order, status: OrderStatus.CANCELLED });
+  }
+
+  private async findAuthorized(
+    id: string,
+    accessToken: string | undefined,
+  ): Promise<OrderWithItems> {
     if (!accessToken) {
       throw new ApiException(
         HttpStatus.UNAUTHORIZED,
@@ -99,22 +136,23 @@ export class OrdersService {
       throw orderNotFound();
     }
 
-    return toOrderResponse(order);
+    return order;
   }
+}
+
+// Every transaction locks products in the same order, which avoids deadlocks.
+function sortByProductId<T extends { productId: string }>(items: T[]): T[] {
+  return items.toSorted((a, b) => (a.productId < b.productId ? -1 : 1));
 }
 
 async function reserveStock(
   tx: Prisma.TransactionClient,
   items: OrderItemDto[],
 ): Promise<ReservedItem[]> {
-  // Every transaction locks products in the same order, which avoids deadlocks.
-  const sortedItems = items.toSorted((a, b) =>
-    a.productId < b.productId ? -1 : 1,
-  );
   const reserved: ReservedItem[] = [];
   const failed: OrderItemDto[] = [];
 
-  for (const item of sortedItems) {
+  for (const item of sortByProductId(items)) {
     const [product] = await tx.product.updateManyAndReturn({
       where: { id: item.productId, stock: { gte: item.quantity } },
       data: { stock: { decrement: item.quantity } },

@@ -4,6 +4,8 @@ import {
   Get,
   Header,
   Headers,
+  HttpCode,
+  HttpStatus,
   Param,
   Post,
 } from '@nestjs/common';
@@ -37,5 +39,14 @@ export class OrdersController {
     @Headers('x-order-token') accessToken: string | undefined,
   ): Promise<OrderResponse> {
     return this.orders.findOne(id, accessToken);
+  }
+
+  @Post(':id/cancel')
+  @HttpCode(HttpStatus.OK)
+  cancel(
+    @Param('id') id: string,
+    @Headers('x-order-token') accessToken: string | undefined,
+  ): Promise<OrderResponse> {
+    return this.orders.cancel(id, accessToken);
   }
 }

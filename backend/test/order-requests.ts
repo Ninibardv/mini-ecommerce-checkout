@@ -39,6 +39,16 @@ export function getOrder(
     .set('X-Order-Token', token);
 }
 
+export function cancelOrder(
+  app: INestApplication<Server>,
+  id: string,
+  token: string,
+): Test {
+  return request(app.getHttpServer())
+    .post(`/api/orders/${id}/cancel`)
+    .set('X-Order-Token', token);
+}
+
 export function orderId(response: { body: unknown }): string {
   return (response.body as { id: string }).id;
 }

@@ -33,7 +33,7 @@ The two applications are independent: no shared package and no monorepo tooling.
 - The database is the only source of prices and stock. Client prices are never used in a calculation.
 - Money is an integer number of USD cents in fields named `*Cents`. Format it only for display.
 - `subtotalCents` equals `totalCents`: there is no tax or shipping.
-- Order statuses are `CONFIRMED` and `CANCELLED`.
+- Order statuses are `CONFIRMED` and `CANCELLED`. Cancelling changes the status and returns stock in one transaction. Cancelling again returns `409 ORDER_NOT_CANCELLABLE`.
 - Order items keep a snapshot of the product name and unit price.
 - Stock changes only through conditional updates inside a transaction, in ascending product id order to avoid deadlocks.
 - Important invariants also have database constraints.
@@ -53,6 +53,7 @@ The two applications are independent: no shared package and no monorepo tooling.
 - `POST /api/orders` requires an `Idempotency-Key` header containing a UUID. The key is unique in the database.
 - One transaction does everything, in this order: take `pg_advisory_xact_lock` for the key, look for an existing order, change stock, create the order.
 - A repeated request returns the existing order only if the product ids, quantities, `expectedTotalCents` and token all match. Item order does not matter. Otherwise it returns `409 IDEMPOTENCY_KEY_REUSED`.
+- Repeating the request for a cancelled order returns that cancelled order and never creates a new one.
 - A failed attempt rolls back and does not use up the key.
 - The client saves the key and token in `localStorage` before sending, and reuses them after a network error or page reload until the outcome is known. A changed cart gets a new pair.
 - Raw SQL is always parameterized with Prisma tagged templates. Never use `$queryRawUnsafe` or `$executeRawUnsafe`.
@@ -83,11 +84,11 @@ The two applications are independent: no shared package and no monorepo tooling.
 - Test behaviour, not implementation. Every business rule and bug fix needs a test.
 - Database behaviour is tested against real PostgreSQL, never with a mocked Prisma client.
 - Integration tests use only `TEST_DATABASE_URL`, whose database name must end with `_test`.
-- Required coverage: order creation, insufficient stock, rollback, concurrency, price manipulation, validation, order access.
+- Required coverage: order creation, insufficient stock, rollback, concurrency, price manipulation, validation, order access, cancellation.
 
 ## Workflow
 
 - Work in agreed stages, with one commit per stage. Do not start the next stage or push without approval.
-- Never run `npm audit fix --force`. Known vulnerabilities are listed in `docs/dependency-audit.md`.
+- Never run `npm audit fix --force`. Known vulnerabilities are listed in `docs/dependency-audit.md`, other limitations in `docs/known-limitations.md`.
 - Docker commands use only the `checkout` Colima profile, for example `DOCKER_CONTEXT=colima-checkout docker-compose up -d --wait`.
 - Before a commit, run in both applications: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
