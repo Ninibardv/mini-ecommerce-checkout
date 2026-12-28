@@ -1,6 +1,6 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CartLine } from '../cart/cart-line';
 import { useCartStore } from '../cart/cart.store';
 import { readOrderToken, readPendingOrder } from '../orders/order-storage';
@@ -89,7 +89,7 @@ describe('when the outcome is unknown', () => {
     renderApp('/checkout');
     await userEvent.click(await button('Place order'));
 
-    expect(await screen.findByText(/We lost the connection/)).toBeVisible();
+    expect(await screen.findByText(/has not confirmed it yet/)).toBeVisible();
     expect(useCartStore.getState().lines).toHaveLength(1);
 
     api.replies[CREATE] = created;
@@ -232,7 +232,7 @@ describe('with a second tab', () => {
     expect(useCartStore.getState().lines).toMatchObject([{ quantity: 2 }]);
   });
 
-  it('shows an order that the other tab could not confirm', async () => {
+  it('shows an order sent by the other tab without claiming that it failed', async () => {
     setup();
     renderApp('/checkout');
     await button('Place order');
@@ -254,6 +254,8 @@ describe('with a second tab', () => {
     expect(screen.getByRole('list', { name: 'Order items' })).toHaveTextContent(
       'LampQuantity 1',
     );
+    expect(screen.getByText(/has not confirmed it yet/)).toBeVisible();
+    expect(screen.queryByText(/lost|failed/i)).not.toBeInTheDocument();
   });
 });
 
@@ -307,6 +309,50 @@ it('keeps the cart from continuing while a problem is unresolved', async () => {
   expect(
     screen.getByRole('link', { name: 'Continue to checkout' }),
   ).toBeVisible();
+});
+
+describe('when the browser cannot save data', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('sends no order when the key and token cannot be saved', async () => {
+    const api = setup();
+    renderApp('/checkout');
+    const placeOrder = await button('Place order');
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+
+    await userEvent.click(placeOrder);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Your order was not sent',
+    );
+    expect(api.requestsTo(CREATE)).toEqual([]);
+    expect(useCartStore.getState().lines).toHaveLength(1);
+  });
+
+  it.each(['/cart', '/checkout', `/orders/${mugOrder.id}`])(
+    'explains the problem on %s instead of a technical error',
+    async (path) => {
+      const api = setup();
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new DOMException('denied', 'SecurityError');
+      });
+      renderApp(path);
+
+      expect(
+        await screen.findByRole('heading', {
+          name: 'This page could not be opened',
+        }),
+      ).toBeVisible();
+      expect(screen.getByRole('link', { name: 'Deskform' })).toBeVisible();
+      expect(screen.queryByText(/denied/)).not.toBeInTheDocument();
+      expect(api.requestsTo(CREATE)).toEqual([]);
+    },
+  );
 });
 
 it('has nothing to order when the cart is empty', async () => {

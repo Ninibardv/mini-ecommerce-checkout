@@ -18,6 +18,15 @@ import type { PendingOrder } from '../orders/order-storage';
 import { usePendingOrder } from '../orders/pending-order';
 
 export function CheckoutPage() {
+  return (
+    <>
+      <title>Checkout | Deskform</title>
+      <CheckoutContent />
+    </>
+  );
+}
+
+function CheckoutContent() {
   const navigate = useNavigate();
   const lines = useCartStore((state) => state.lines);
   const pendingOrder = usePendingOrder();
@@ -90,7 +99,7 @@ function UnconfirmedOrder({
   return (
     <CheckoutLayout
       heading="Finish your order"
-      description="We lost the connection before the shop confirmed this order."
+      description="This order was sent, but the shop has not confirmed it yet."
       items={order.items.map(({ productId, quantity }) => {
         const product = products.find(({ id }) => id === productId);
         return (
@@ -195,7 +204,6 @@ function CheckoutLayout({
 }: CheckoutLayoutProps) {
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[1fr_26rem] xl:gap-8">
-      <title>Checkout | Deskform</title>
       <section className="min-w-0 rounded-3xl sm:border sm:border-line sm:p-8">
         <h1 className="text-3xl font-medium tracking-tight">{heading}</h1>
         <p className="mt-2 mb-6 text-muted sm:mb-8">{description}</p>

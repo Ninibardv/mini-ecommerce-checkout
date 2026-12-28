@@ -1,6 +1,6 @@
 # Dependency audit
 
-Checked on 2026-12-28 with `npm audit`, on the committed lockfiles.
+Checked on 2026-12-29 with `npm audit`, on the committed lockfiles.
 
 | Application | Production dependencies | All dependencies     |
 | ----------- | ----------------------- | -------------------- |

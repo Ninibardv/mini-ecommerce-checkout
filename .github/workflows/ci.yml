@@ -76,3 +76,27 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start everything
+        run: docker compose up --build --detach
+      - name: Check the pages, files, API and headers
+        run: |
+          status() { curl --silent --output /dev/null --write-out '%{http_code}' "http://localhost:8080$1"; }
+          header() { curl --silent --head "http://localhost:8080$1" | grep --ignore-case "$2"; }
+          curl --silent --retry 30 --retry-all-errors --retry-delay 1 --fail --output /dev/null http://localhost:8080
+          set -x
+          test "$(status /orders/any)" = 200
+          test "$(status /products/desk-lamp.jpg)" = 200
+          test "$(status /products/missing.jpg)" = 404
+          test "$(status /assets/missing.js)" = 404
+          test "$(status /api/products)" = 200
+          header / 'cache-control: no-cache'
+          header /cart 'content-security-policy'
+          ! header /api/products 'x-powered-by'
+      - if: failure()
+        run: docker compose logs

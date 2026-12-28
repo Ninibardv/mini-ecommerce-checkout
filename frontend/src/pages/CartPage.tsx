@@ -76,7 +76,7 @@ export function CartPage() {
             title={<p>Nothing on the desk yet</p>}
             description={
               hasUnconfirmedOrder
-                ? 'Your cart is empty, but an earlier order was not confirmed.'
+                ? 'Your cart is empty, but an earlier order is not confirmed yet.'
                 : 'Your cart is empty.'
             }
             action={

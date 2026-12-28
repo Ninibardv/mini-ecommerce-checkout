@@ -9,7 +9,13 @@ Each API process uses a pool of 10 database connections. Creating or cancelling 
 - Repeating a create request with the same `Idempotency-Key`, token and cart is safe.
 - After a failed cancel request, repeating it is also safe. If the first attempt did succeed, the second returns `409 ORDER_NOT_CANCELLABLE` and stock does not change.
 
-The final review will decide whether this case needs a separate `503` response or different limits.
+The response stays a general `500`: the client treats every response of 500 or above the same way, by keeping the request and offering a safe retry.
+
+## There is no rate limiting
+
+Anyone can send any number of requests, and an order needs no account or payment. A script could therefore order the whole stock and never cancel, which makes every product unavailable, or slow the API down with many requests.
+
+Totals, stock and other customers' orders stay correct and protected. A public deployment would need request limits, for example in nginx, and unpaid orders that expire.
 
 ## Dependency vulnerabilities
 
@@ -21,6 +27,7 @@ There are no user accounts. The browser keeps the order token in `localStorage`:
 
 - Clearing browser data or switching devices permanently removes access to the order.
 - A cross-site scripting vulnerability in the frontend would expose the token.
+- If the browser blocks `localStorage`, the catalog works, but the cart, checkout and order pages show an explanation instead. No order is sent unless its key and token were saved first.
 - An order page opens only from its address. There is no list of past orders.
 
 ## An unconfirmed order has to be finished first

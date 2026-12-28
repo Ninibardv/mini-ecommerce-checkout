@@ -23,7 +23,7 @@ export function OrderSummary({ cart, hasUnconfirmedOrder }: OrderSummaryProps) {
     >
       {hasUnconfirmedOrder && (
         <p className="mb-4 text-sm">
-          An earlier order was not confirmed. Continue to finish it first.
+          An earlier order is not confirmed yet. Continue to finish it first.
         </p>
       )}
       {canContinue ? (

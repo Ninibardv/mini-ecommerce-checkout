@@ -1,8 +1,10 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { ValidationPipe } from '@nestjs/common';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { HttpExceptionFilter } from './common/http-exception.filter';
 import { createValidationException } from './common/validation-exception';
 
-export function setupApp(app: INestApplication): void {
+export function setupApp(app: NestExpressApplication): void {
+  app.disable('x-powered-by');
   app.setGlobalPrefix('api');
   app.useGlobalPipes(
     new ValidationPipe({

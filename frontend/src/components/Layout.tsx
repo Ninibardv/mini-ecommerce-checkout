@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import {
   Link,
   NavLink,
@@ -11,7 +12,9 @@ import { BagIcon } from './icons';
 
 export function Layout() {
   const itemCount = useCartStore(selectItemCount);
-  const step = findCheckoutStep(useLocation().pathname);
+  const { pathname } = useLocation();
+  const step = findCheckoutStep(pathname);
+  const { mainRef, announcementRef } = usePageFocus(pathname);
 
   return (
     <>
@@ -79,7 +82,9 @@ export function Layout() {
           </div>
         )}
       </header>
+      <p ref={announcementRef} aria-live="polite" className="sr-only" />
       <main
+        ref={mainRef}
         id="content"
         tabIndex={-1}
         className="mx-auto max-w-[90rem] px-4 pt-8 pb-20 outline-none sm:px-8 lg:px-12 lg:pt-14 lg:pb-28"
@@ -89,6 +94,28 @@ export function Layout() {
       <ScrollRestoration />
     </>
   );
+}
+
+// Opening a page does not reload the document, so the browser neither moves
+// focus nor announces the new page.
+function usePageFocus(pathname: string) {
+  const mainRef = useRef<HTMLElement>(null);
+  const announcementRef = useRef<HTMLParagraphElement>(null);
+  const previousPathname = useRef(pathname);
+
+  useEffect(() => {
+    if (previousPathname.current === pathname) return;
+    previousPathname.current = pathname;
+
+    // The order page has already focused its own heading.
+    if (mainRef.current?.contains(document.activeElement)) return;
+    mainRef.current?.focus({ preventScroll: true });
+    if (announcementRef.current) {
+      announcementRef.current.textContent = document.title;
+    }
+  }, [pathname]);
+
+  return { mainRef, announcementRef };
 }
 
 function findCheckoutStep(pathname: string): CheckoutStep | undefined {

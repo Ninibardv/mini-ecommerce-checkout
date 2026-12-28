@@ -29,6 +29,12 @@ describe('GET /api/products', () => {
     expect(response.body).toEqual([]);
   });
 
+  it('does not name the server framework', async () => {
+    const response = await request(app.getHttpServer()).get('/api/products');
+
+    expect(response.headers).not.toHaveProperty('x-powered-by');
+  });
+
   it('returns the public fields of all products sorted by name', async () => {
     const mug = await prisma.product.create({ data: productData });
     const lamp = await prisma.product.create({

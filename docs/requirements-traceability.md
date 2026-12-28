@@ -113,7 +113,7 @@ Test files are in `backend/test/`, or next to the code in `frontend/src/`.
 ### 6. Calculate and validate prices on the server: Implemented
 
 - **Code:** `reserveStock` reads prices from the database, and `assertExpectedTotal` compares the result with the total the customer saw. `CreateOrderDto` rejects price fields.
-- **API and data:** `409 PRICE_CHANGED`, `400 VALIDATION_ERROR`
+- **API and data:** `409 PRICE_CHANGED`, `400 VALIDATION_ERROR`. Every item must be a complete object of the right type, checked before any database work.
 - **Tests:** `create-order.integration-spec.ts` ("keeps all stock when the client sends a manipulated total", "rejects a total that became outdated after a price change", "rejects a client unit price")
 - **Manual check:** open checkout, change `price_cents` of the product in the database, then place the order. It is refused until the new price is accepted in the cart.
 
@@ -123,15 +123,11 @@ Test files are in `backend/test/`, or next to the code in `frontend/src/`.
 | -------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | Complete source code in Git      | Implemented | `backend/`, `frontend/`                                                                                                 | Clone the repository                                                                |
 | README with setup instructions   | Implemented | [README.md](../README.md)                                                                                               | Follow it on a clean clone                                                          |
-| Tests                            | Implemented | 80 backend and 71 frontend tests, run by [GitHub Actions](https://github.com/Ninibardv/mini-ecommerce-checkout/actions) | `npm test` in both applications                                                     |
+| Tests                            | Implemented | 91 backend and 77 frontend tests, run by [GitHub Actions](https://github.com/Ninibardv/mini-ecommerce-checkout/actions) | `npm test` in both applications                                                     |
 | Necessary database migrations    | Implemented | `backend/prisma/migrations/`                                                                                            | `npm run db:deploy` on an empty database                                            |
 | Instructions for running locally | Implemented | README, with and without Docker                                                                                         | Follow either section                                                               |
 | Repository access                | Implemented | Public repository on GitHub                                                                                             | Open <https://github.com/Ninibardv/mini-ecommerce-checkout> without being signed in |
 
-**Limitations:** the browser checks were done with local scripts that are not in the repository, so CI has no end-to-end test.
-
-## Known defects
-
-- A create request whose `items` contain a nested list, such as `[[]]`, returns `500` instead of `400`. Nothing is saved.
+**Limitations:** the browser checks were done with local scripts that are not in the repository, so CI has no browser test. It does start the complete Docker setup and check the pages, the API and the headers.
 
 Other limitations are in [known-limitations.md](known-limitations.md).

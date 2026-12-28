@@ -5,6 +5,7 @@ import {
   ArrayUnique,
   IsArray,
   IsInt,
+  IsObject,
   IsUUID,
   Max,
   Min,
@@ -38,6 +39,8 @@ export class CreateOrderDto {
   @ArrayUnique((item: OrderItemDto | null) => item?.productId, {
     message: 'items must not contain the same product twice',
   })
+  // ValidateNested alone accepts a list in place of an item.
+  @IsObject({ each: true })
   @ValidateNested({ each: true })
   @Type(() => OrderItemDto)
   items!: OrderItemDto[];

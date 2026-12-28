@@ -1,15 +1,8 @@
-import {
-  Body,
-  Controller,
-  Get,
-  INestApplication,
-  Logger,
-  Post,
-} from '@nestjs/common';
+import { Body, Controller, Get, Logger, Post } from '@nestjs/common';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { Type } from 'class-transformer';
 import { IsInt, ValidateNested } from 'class-validator';
-import { Server } from 'node:http';
 import request from 'supertest';
 import { setupApp } from '../app.setup';
 
@@ -38,14 +31,14 @@ class ExampleController {
 }
 
 describe('Error handling', () => {
-  let app: INestApplication<Server>;
+  let app: NestExpressApplication;
 
   beforeAll(async () => {
     const module = await Test.createTestingModule({
       controllers: [ExampleController],
     }).compile();
 
-    app = module.createNestApplication();
+    app = module.createNestApplication<NestExpressApplication>();
     setupApp(app);
     await app.init();
   });

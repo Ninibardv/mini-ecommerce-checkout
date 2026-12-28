@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { Server } from 'node:http';
 import { AppModule } from '../src/app.module';
@@ -10,7 +11,7 @@ export async function createTestApp(): Promise<INestApplication<Server>> {
     imports: [AppModule],
   }).compile();
 
-  const app = module.createNestApplication<INestApplication<Server>>();
+  const app = module.createNestApplication<NestExpressApplication>();
   setupApp(app);
   // Parallel requests need one server that is already listening.
   await app.listen(0, '127.0.0.1');

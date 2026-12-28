@@ -126,7 +126,24 @@ describe('POST /api/orders', () => {
       ['an array body', [{ items: [item], expectedTotalCents: 1000 }]],
       ['an empty cart', { items: [], expectedTotalCents: 1000 }],
       ['items that are not a list', { items: item, expectedTotalCents: 1000 }],
-      ['a null item', { items: [null], expectedTotalCents: 1000 }],
+      ...[null, 'mug', 1, true, {}, [], [item], [[item]]].map(
+        (value): [string, unknown] => [
+          `the item ${JSON.stringify(value)}`,
+          { items: [value], expectedTotalCents: 1000 },
+        ],
+      ),
+      [
+        'a list after a valid item',
+        { items: [item, [item]], expectedTotalCents: 1000 },
+      ],
+      [
+        'an item without a quantity',
+        { items: [{ productId: MUG_ID }], expectedTotalCents: 1000 },
+      ],
+      [
+        'an item without a product',
+        { items: [{ quantity: 1 }], expectedTotalCents: 1000 },
+      ],
       [
         'too many items',
         {
