@@ -13,7 +13,7 @@ import { ProductsError } from '../components/ProductsError';
 import { CartSkeleton } from '../components/Skeleton';
 import { StatusMessage } from '../components/StatusMessage';
 import { formatItemCount } from '../lib/plural';
-import { findUnconfirmedOrder } from '../orders/pending-order';
+import { usePendingOrder } from '../orders/pending-order';
 
 export function CartPage() {
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -22,6 +22,7 @@ export function CartPage() {
   const remove = useCartStore((state) => state.remove);
   const clear = useCartStore((state) => state.clear);
   const { data: products, isPending, refetch } = useProducts();
+  const hasUnconfirmedOrder = usePendingOrder() !== null;
   const isEmpty = lines.length === 0;
   const cart = products && !isEmpty ? buildCart(lines, products) : undefined;
 
@@ -73,8 +74,18 @@ export function CartPage() {
         {isEmpty && (
           <StatusMessage
             title={<p>Nothing on the desk yet</p>}
-            description="Your cart is empty."
-            action={<LinkButton to="/">Browse products</LinkButton>}
+            description={
+              hasUnconfirmedOrder
+                ? 'Your cart is empty, but an earlier order was not confirmed.'
+                : 'Your cart is empty.'
+            }
+            action={
+              hasUnconfirmedOrder ? (
+                <LinkButton to="/checkout">Finish earlier order</LinkButton>
+              ) : (
+                <LinkButton to="/">Browse products</LinkButton>
+              )
+            }
           />
         )}
         {!isEmpty && isPending && <CartSkeleton label="Loading your cart" />}
@@ -84,10 +95,7 @@ export function CartPage() {
         {cart && <CartItems cart={cart} onRemove={handleRemove} />}
       </section>
       {cart && (
-        <OrderSummary
-          cart={cart}
-          isUnconfirmed={findUnconfirmedOrder(lines) !== null}
-        />
+        <OrderSummary cart={cart} hasUnconfirmedOrder={hasUnconfirmedOrder} />
       )}
       {cart && <CartBanner />}
     </div>

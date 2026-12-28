@@ -120,8 +120,10 @@ function OrderDetails({ order, token }: OrderDetailsProps) {
               product={products?.find(({ id }) => id === item.productId)}
               name={item.productName}
               quantity={item.quantity}
-              unitPriceCents={item.unitPriceCents}
-              lineTotalCents={item.lineTotalCents}
+              price={{
+                unitCents: item.unitPriceCents,
+                lineTotalCents: item.lineTotalCents,
+              }}
             />
           ))}
         </ul>

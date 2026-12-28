@@ -61,9 +61,10 @@ The two applications are independent: no shared package and no monorepo tooling.
 - A repeated request returns the existing order only if the product ids, quantities, `expectedTotalCents` and token all match. Item order does not matter. Otherwise it returns `409 IDEMPOTENCY_KEY_REUSED`.
 - Repeating the request for a cancelled order returns that cancelled order and never creates a new one.
 - A failed attempt rolls back and does not use up the key.
-- The client saves the key and token in `localStorage` before sending, and reuses them after a network error or page reload until the outcome is known. A changed cart gets a new pair.
+- The client saves the key and token in `localStorage` before sending, and reuses them after a network error or page reload until the outcome is known. The saved request is never replaced while its outcome is unknown: a changed cart has to wait until it is finished. Every new order gets a new pair.
 - The outcome is known only after a success or an error response below 500 with an error code. Anything else keeps the pair and offers a retry.
-- A retry repeats the saved request exactly, including its old total, and stays possible when the cart reports a stock or price problem: the unconfirmed order may have caused it.
+- A retry repeats the saved request exactly, including its old items and total, whatever the cart contains now.
+- A completed order takes only its own units out of the cart, once, after rereading the cart from `localStorage`. Products added meanwhile, also in another tab, stay.
 - Raw SQL is always parameterized with Prisma tagged templates. Never use `$queryRawUnsafe` or `$executeRawUnsafe`.
 
 ## API rules

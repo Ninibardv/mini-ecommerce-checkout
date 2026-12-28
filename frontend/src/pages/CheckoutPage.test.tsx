@@ -1,6 +1,7 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
+import type { CartLine } from '../cart/cart-line';
 import { useCartStore } from '../cart/cart.store';
 import { readOrderToken, readPendingOrder } from '../orders/order-storage';
 import {
@@ -88,7 +89,7 @@ describe('when the outcome is unknown', () => {
     renderApp('/checkout');
     await userEvent.click(await button('Place order'));
 
-    expect(await screen.findByText(/We could not confirm/)).toBeVisible();
+    expect(await screen.findByText(/We lost the connection/)).toBeVisible();
     expect(useCartStore.getState().lines).toHaveLength(1);
 
     api.replies[CREATE] = created;
@@ -129,21 +130,130 @@ describe('when the outcome is unknown', () => {
     });
   });
 
-  it('uses a new key and token when the cart changed', async () => {
+  it('finishes the original order first when the cart changed', async () => {
     const api = setup(connectionLost);
     renderApp('/checkout');
     await userEvent.click(await button('Place order'));
     await button('Try again');
+    const pending = readPendingOrder();
+
+    useCartStore.getState().setQuantity(mug.id, 3);
+    useCartStore.getState().add(lamp);
+    expect(readPendingOrder()).toEqual(pending);
 
     api.replies[CREATE] = created;
-    useCartStore.getState().add(lamp);
-    await userEvent.click(await button('Place order'));
+    await userEvent.click(await button('Try again'));
     await screen.findByRole('heading', { name: 'Order confirmed' });
 
     const [first, second] = api.requestsTo(CREATE);
+    expect([...(second?.headers ?? [])]).toEqual([...(first?.headers ?? [])]);
+    expect(second?.body).toBe(first?.body);
+    expect(readOrderToken(mugOrder.id)).toBe(pending?.token);
+    // The order had two mugs, so the third one and the lamp stay in the cart.
+    expect(useCartStore.getState().lines).toMatchObject([
+      { productId: mug.id, quantity: 1 },
+      { productId: lamp.id, quantity: 1 },
+    ]);
+  });
+
+  it('can be finished after the cart was cleared', async () => {
+    const api = setup(connectionLost);
+    renderApp('/checkout');
+    await userEvent.click(await button('Place order'));
+    await userEvent.click(
+      await screen.findByRole('link', { name: 'Back to cart' }),
+    );
+    await userEvent.click(await button('Clear cart'));
+
+    api.replies[CREATE] = created;
+    await userEvent.click(
+      screen.getByRole('link', { name: 'Finish earlier order' }),
+    );
+    await userEvent.click(await button('Try again'));
+
+    await screen.findByRole('heading', { name: 'Order confirmed' });
+    expect(api.requestsTo(CREATE)).toHaveLength(2);
+  });
+
+  it('allows a new order with a new key and token once it is rejected', async () => {
+    const api = setup(connectionLost);
+    renderApp('/checkout');
+    await userEvent.click(await button('Place order'));
+    api.replies[CREATE] = apiError(409, 'INSUFFICIENT_STOCK');
+    await userEvent.click(await button('Try again'));
+
+    expect(await screen.findByText(/Nothing was ordered/)).toBeVisible();
+    api.replies[CREATE] = created;
+    await userEvent.click(await button('Place order'));
+    await screen.findByRole('heading', { name: 'Order confirmed' });
+
+    const [first, , third] = api.requestsTo(CREATE);
     for (const header of ['Idempotency-Key', 'X-Order-Token']) {
-      expect(second?.headers.get(header)).not.toBe(first?.headers.get(header));
+      expect(third?.headers.get(header)).not.toBe(first?.headers.get(header));
     }
+  });
+});
+
+describe('with a second tab', () => {
+  // Another tab writes to localStorage without this tab's store knowing.
+  const saveCartInOtherTab = (lines: CartLine[]) =>
+    localStorage.setItem('cart', JSON.stringify({ state: { lines } }));
+
+  it('keeps products the other tab added while the order was sent', async () => {
+    const mugLine = { productId: mug.id, quantity: 3, seenPriceCents: 1299 };
+    const lampLine = { productId: lamp.id, quantity: 1, seenPriceCents: 3999 };
+    setup(() => {
+      saveCartInOtherTab([mugLine, lampLine]);
+      return created();
+    });
+    renderApp('/checkout');
+
+    await userEvent.click(await button('Place order'));
+    await screen.findByRole('heading', { name: 'Order confirmed' });
+
+    const left = [{ ...mugLine, quantity: 1 }, lampLine];
+    expect(useCartStore.getState().lines).toEqual(left);
+    expect(JSON.parse(localStorage.getItem('cart') ?? '')).toMatchObject({
+      state: { lines: left },
+    });
+  });
+
+  it('takes the products out once when both tabs finish the order', async () => {
+    setup(() => {
+      // The other tab finished first, and the customer added two new mugs.
+      localStorage.removeItem('pending-order');
+      return created();
+    });
+    renderApp('/checkout');
+
+    await userEvent.click(await button('Place order'));
+    await screen.findByRole('heading', { name: 'Order confirmed' });
+
+    expect(useCartStore.getState().lines).toMatchObject([{ quantity: 2 }]);
+  });
+
+  it('shows an order that the other tab could not confirm', async () => {
+    setup();
+    renderApp('/checkout');
+    await button('Place order');
+
+    localStorage.setItem(
+      'pending-order',
+      JSON.stringify({
+        idempotencyKey: '00000000-0000-4000-8000-0000000000e1',
+        token: 'A'.repeat(43),
+        items: [{ productId: lamp.id, quantity: 1 }],
+        expectedTotalCents: 3999,
+      }),
+    );
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage'));
+    });
+
+    expect(await button('Try again')).toBeVisible();
+    expect(screen.getByRole('list', { name: 'Order items' })).toHaveTextContent(
+      'LampQuantity 1',
+    );
   });
 });
 

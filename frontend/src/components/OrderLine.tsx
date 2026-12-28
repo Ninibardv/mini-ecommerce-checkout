@@ -7,17 +7,11 @@ interface OrderLineProps {
   product: Product | undefined;
   name: string;
   quantity: number;
-  unitPriceCents: number;
-  lineTotalCents: number;
+  // Missing for an unconfirmed order: current prices may differ from its own.
+  price?: { unitCents: number; lineTotalCents: number };
 }
 
-export function OrderLine({
-  product,
-  name,
-  quantity,
-  unitPriceCents,
-  lineTotalCents,
-}: OrderLineProps) {
+export function OrderLine({ product, name, quantity, price }: OrderLineProps) {
   return (
     <li className="flex items-center gap-3 rounded-2xl border border-line p-3 min-[23rem]:gap-4 sm:gap-6 sm:rounded-3xl sm:pr-6">
       <div className="w-16 shrink-0 min-[23rem]:w-20 sm:w-24">
@@ -34,10 +28,16 @@ export function OrderLine({
       <div className="grow">
         <h2 className="leading-snug font-medium sm:text-lg">{name}</h2>
         <p className="mt-1 text-sm text-muted">
-          {quantity} × {formatCents(unitPriceCents)}
+          {price
+            ? `${quantity} × ${formatCents(price.unitCents)}`
+            : `Quantity ${quantity}`}
         </p>
       </div>
-      <p className="font-medium sm:text-lg">{formatCents(lineTotalCents)}</p>
+      {price && (
+        <p className="font-medium sm:text-lg">
+          {formatCents(price.lineTotalCents)}
+        </p>
+      )}
     </li>
   );
 }

@@ -11,6 +11,7 @@ interface CartState {
   acceptPrice: (productId: string, priceCents: number) => void;
   remove: (productId: string) => void;
   clear: () => void;
+  removeOrdered: (items: Pick<CartLine, 'productId' | 'quantity'>[]) => void;
 }
 
 export const useCartStore = create<CartState>()(
@@ -50,6 +51,23 @@ export const useCartStore = create<CartState>()(
         })),
 
       clear: () => set({ lines: [] }),
+
+      // Takes out only the ordered units: the cart may have grown meanwhile,
+      // here or in another tab.
+      removeOrdered: (items) => {
+        void useCartStore.persist.rehydrate();
+        const ordered = new Map(
+          items.map(({ productId, quantity }) => [productId, quantity]),
+        );
+        set(({ lines }) => ({
+          lines: lines
+            .map((line) => ({
+              ...line,
+              quantity: line.quantity - (ordered.get(line.productId) ?? 0),
+            }))
+            .filter((line) => line.quantity > 0),
+        }));
+      },
     }),
     {
       name: 'cart',

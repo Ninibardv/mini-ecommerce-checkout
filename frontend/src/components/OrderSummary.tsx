@@ -6,13 +6,13 @@ import { TextLink } from './TextLink';
 
 interface OrderSummaryProps {
   cart: Cart;
-  isUnconfirmed: boolean;
+  hasUnconfirmedOrder: boolean;
 }
 
-export function OrderSummary({ cart, isUnconfirmed }: OrderSummaryProps) {
+export function OrderSummary({ cart, hasUnconfirmedOrder }: OrderSummaryProps) {
   // An unconfirmed order may have taken the last stock itself, so its retry
   // must stay possible even when the cart now reports a problem.
-  const canContinue = isUnconfirmed || !cart.hasProblems;
+  const canContinue = hasUnconfirmedOrder || !cart.hasProblems;
 
   return (
     <SummaryPanel
@@ -21,9 +21,9 @@ export function OrderSummary({ cart, isUnconfirmed }: OrderSummaryProps) {
       subtotalCents={cart.subtotalCents}
       totalCents={cart.totalCents}
     >
-      {isUnconfirmed && (
+      {hasUnconfirmedOrder && (
         <p className="mb-4 text-sm">
-          Your last order was not confirmed. Continue to try it again.
+          An earlier order was not confirmed. Continue to finish it first.
         </p>
       )}
       {canContinue ? (

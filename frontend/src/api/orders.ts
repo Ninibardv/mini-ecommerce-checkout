@@ -4,9 +4,10 @@ import { useCartStore } from '../cart/cart.store';
 import {
   clearPendingOrder,
   type PendingOrder,
+  readPendingOrder,
   saveOrderToken,
 } from '../orders/order-storage';
-import { preparePendingOrder } from '../orders/pending-order';
+import { createPendingOrder } from '../orders/pending-order';
 import { ApiError, getJson, postJson } from './client';
 
 export interface OrderItem {
@@ -42,7 +43,6 @@ export function useOrder(id: string, token: string) {
 
 export function usePlaceOrder() {
   const queryClient = useQueryClient();
-  const removeFromCart = useCartStore((state) => state.remove);
 
   return useMutation({
     mutationFn: placeOrder,
@@ -50,7 +50,6 @@ export function usePlaceOrder() {
     networkMode: 'always',
     onSuccess: (order) => {
       queryClient.setQueryData(orderKey(order.id), order);
-      order.items.forEach(({ productId }) => removeFromCart(productId));
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ['products'] });
@@ -76,21 +75,26 @@ export function useCancelOrder(id: string, token: string) {
 interface PlaceOrderInput {
   lines: CartLine[];
   totalCents: number;
+  isFirstAttempt: boolean;
 }
 
 async function placeOrder({ lines, totalCents }: PlaceOrderInput) {
-  const pending = preparePendingOrder(lines, totalCents);
+  // An order without a known outcome is always finished first. Replacing it
+  // would lose the only key and token that can still reach it.
+  const pending = readPendingOrder() ?? createPendingOrder(lines, totalCents);
 
   try {
     const order = await createOrder(pending);
     saveOrderToken(order.id, pending.token);
-    clearPendingOrder();
+    if (clearPendingOrder(pending)) {
+      useCartStore.getState().removeOrdered(pending.items);
+    }
     return order;
   } catch (error) {
     // A rejected request created nothing. After any other failure the order may
-    // exist, so the key and token stay saved for the next attempt.
+    // exist, so everything stays saved for the next attempt.
     if (isRejected(error)) {
-      clearPendingOrder();
+      clearPendingOrder(pending);
     }
     throw error;
   }

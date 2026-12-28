@@ -23,9 +23,12 @@ There are no user accounts. The browser keeps the order token in `localStorage`:
 - A cross-site scripting vulnerability in the frontend would expose the token.
 - An order page opens only from its address. There is no list of past orders.
 
-## Changing the cart after an unconfirmed order
+## An unconfirmed order has to be finished first
 
-When the response to a create request is lost, the browser cannot know whether the order exists. Repeating the request with the same cart is safe. If the customer changes the cart instead, the next request is a separate order, and the first one may also exist without the customer being able to open or cancel it. The checkout page warns about this before a retry.
+When the response to a create request is lost, the browser cannot know whether the order exists. It keeps the request with its key and token, and the customer finishes it before placing another order, even if the cart has changed.
+
+- Finishing repeats the original request. If that request never reached the API, the order is created now. The customer can cancel it on the next page.
+- If the customer clears the browser data before finishing, an order that was created can no longer be opened or cancelled.
 
 ## Ordering needs a secure address
 

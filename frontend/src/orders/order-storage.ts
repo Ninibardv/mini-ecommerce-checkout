@@ -17,8 +17,27 @@ export interface PendingOrder {
 const PENDING_KEY = 'pending-order';
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
+const listeners = new Set<() => void>();
+
+export function subscribeToPendingOrder(listener: () => void): () => void {
+  // The browser sends "storage" events only for changes made in other tabs.
+  listeners.add(listener);
+  window.addEventListener('storage', listener);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener('storage', listener);
+  };
+}
+
+export function readSavedPendingOrder(): string | null {
+  return localStorage.getItem(PENDING_KEY);
+}
+
 export function readPendingOrder(): PendingOrder | null {
-  const saved = localStorage.getItem(PENDING_KEY);
+  return parsePendingOrder(readSavedPendingOrder());
+}
+
+export function parsePendingOrder(saved: string | null): PendingOrder | null {
   if (!saved) {
     return null;
   }
@@ -33,10 +52,21 @@ export function readPendingOrder(): PendingOrder | null {
 
 export function savePendingOrder(order: PendingOrder): void {
   localStorage.setItem(PENDING_KEY, JSON.stringify(order));
+  notify();
 }
 
-export function clearPendingOrder(): void {
+// Returns false when another tab has already dealt with this order.
+export function clearPendingOrder({ idempotencyKey }: PendingOrder): boolean {
+  if (readPendingOrder()?.idempotencyKey !== idempotencyKey) {
+    return false;
+  }
   localStorage.removeItem(PENDING_KEY);
+  notify();
+  return true;
+}
+
+function notify(): void {
+  listeners.forEach((listener) => listener());
 }
 
 export function readOrderToken(orderId: string): string | null {
