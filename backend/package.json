@@ -16,7 +16,8 @@
     "db:deploy": "prisma migrate deploy",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "db:seed": "prisma db seed"
   },
   "dependencies": {
     "@nestjs/common": "11.2.15",
@@ -47,6 +48,7 @@
     "prisma": "7.10.1",
     "supertest": "7.3.2",
     "ts-jest": "29.4.16",
+    "tsx": "4.23.16",
     "typescript": "5.9.3",
     "typescript-eslint": "8.77.0"
   }

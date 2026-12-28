@@ -39,6 +39,23 @@ The two applications are independent: no shared package and no monorepo tooling.
 - Important invariants also have database constraints.
 - No personal data is collected.
 
+### Guest order access token
+
+- The browser creates a token before the first create request: 32 random bytes from `crypto.getRandomValues`, base64url without padding (exactly 43 characters). The client creates it so that it is not lost when a response is lost.
+- It is sent only in the `X-Order-Token` header, for creating, reading and cancelling an order. The format and length are strictly validated.
+- The database stores only its SHA-256 hash as lowercase hex. Hashes are compared with `timingSafeEqual`.
+- The token never appears in logs, error responses or URLs.
+- Reading or cancelling: a missing token returns `401`. A malformed or wrong token returns the same `404` as an order that does not exist.
+
+### Idempotent order creation
+
+- `POST /api/orders` requires an `Idempotency-Key` header containing a UUID. The key is unique in the database.
+- One transaction does everything, in this order: take `pg_advisory_xact_lock` for the key, look for an existing order, change stock, create the order.
+- A repeated request returns the existing order only if the product ids, quantities, `expectedTotalCents` and token all match. Item order does not matter. Otherwise it returns `409 IDEMPOTENCY_KEY_REUSED`.
+- A failed attempt rolls back and does not use up the key.
+- The client saves the key and token in `localStorage` before sending, and reuses them after a network error or page reload until the outcome is known. A changed cart gets a new pair.
+- Raw SQL is always parameterized with Prisma tagged templates. Never use `$queryRawUnsafe` or `$executeRawUnsafe`.
+
 ## API rules
 
 - Routes start with `/api`.
@@ -70,4 +87,6 @@ The two applications are independent: no shared package and no monorepo tooling.
 ## Workflow
 
 - Work in agreed stages, with one commit per stage. Do not start the next stage or push without approval.
+- Never run `npm audit fix --force`. Known vulnerabilities are listed in `docs/dependency-audit.md`.
+- Docker commands use only the `checkout` Colima profile, for example `DOCKER_CONTEXT=colima-checkout docker-compose up -d --wait`.
 - Before a commit, run in both applications: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
