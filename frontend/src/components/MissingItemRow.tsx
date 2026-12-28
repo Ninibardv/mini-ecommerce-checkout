@@ -10,8 +10,8 @@ interface MissingItemRowProps {
 
 export function MissingItemRow({ line, onRemove }: MissingItemRowProps) {
   return (
-    <li className="flex items-center gap-4 border-b border-line py-6 sm:gap-6">
-      <div className="grid aspect-square w-24 shrink-0 place-items-center rounded-xl bg-tile text-muted sm:w-28">
+    <li className="flex items-center gap-3 rounded-2xl border border-line p-3 min-[23rem]:gap-4 sm:gap-6 sm:rounded-3xl sm:pr-5">
+      <div className="grid aspect-square w-16 shrink-0 place-items-center rounded-xl bg-tile text-muted min-[23rem]:w-24 sm:w-28 sm:rounded-2xl">
         <WarningIcon />
       </div>
       <div className="grow">
@@ -25,7 +25,7 @@ export function MissingItemRow({ line, onRemove }: MissingItemRowProps) {
       </div>
       <Button
         variant="icon"
-        className="max-sm:-mr-3"
+        className="text-danger max-sm:-mr-1"
         aria-label="Remove product that is no longer sold"
         onClick={() => onRemove(line.productId)}
       >

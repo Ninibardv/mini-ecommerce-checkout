@@ -26,12 +26,9 @@ export function CartSkeleton({ label }: SkeletonProps) {
   return (
     <div role="status">
       <span className="sr-only">{label}</span>
-      <div className="grid gap-10 xl:grid-cols-[1fr_24rem] xl:gap-16">
-        <div className="space-y-6">
-          <div className={`h-28 rounded-xl ${block}`} />
-          <div className={`h-28 rounded-xl ${block}`} />
-        </div>
-        <div className={`h-72 rounded-2xl ${block}`} />
+      <div className="space-y-4">
+        <div className={`h-34 rounded-3xl ${block}`} />
+        <div className={`h-34 rounded-3xl ${block}`} />
       </div>
     </div>
   );

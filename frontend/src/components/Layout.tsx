@@ -1,9 +1,17 @@
-import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
+import {
+  Link,
+  NavLink,
+  Outlet,
+  ScrollRestoration,
+  useMatch,
+} from 'react-router';
 import { selectItemCount, useCartStore } from '../cart/cart.store';
-import { BasketIcon } from './icons';
+import { CheckoutSteps } from './CheckoutSteps';
+import { BagIcon } from './icons';
 
 export function Layout() {
   const itemCount = useCartStore(selectItemCount);
+  const isCart = useMatch('/cart') !== null;
 
   return (
     <>
@@ -13,9 +21,13 @@ export function Layout() {
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-10 bg-white">
-        <div className="mx-auto flex h-18 max-w-[90rem] items-stretch px-4 sm:px-8 lg:h-22 lg:px-12">
-          <div className="flex items-center border-r border-line pr-4 sm:pr-8 xl:w-52 xl:pr-0">
+      <header
+        className={`sticky top-0 z-10 bg-white ${isCart ? 'border-b border-line' : ''}`}
+      >
+        <div className="relative mx-auto flex h-18 max-w-[90rem] items-stretch px-4 sm:px-8 lg:h-22 lg:px-12">
+          <div
+            className={`flex items-center xl:w-52 ${isCart ? '' : 'border-r border-line pr-4 sm:pr-8 xl:pr-0'}`}
+          >
             <Link
               to="/"
               className="text-[1.625rem] leading-none font-semibold tracking-[-0.045em] sm:text-3xl lg:text-4xl"
@@ -27,21 +39,29 @@ export function Layout() {
             aria-label="Main"
             className="flex grow items-center justify-between pl-4 font-medium sm:pl-8 xl:pl-12"
           >
-            <NavLink
-              to="/"
-              end
-              className="flex min-h-11 items-center border-b-2 border-transparent hover:border-line aria-[current=page]:border-ink"
-            >
-              Products
-            </NavLink>
+            {isCart ? (
+              <div className="absolute left-1/2 -translate-x-1/2 max-md:hidden">
+                <CheckoutSteps current="Cart" />
+              </div>
+            ) : (
+              <NavLink
+                to="/"
+                end
+                className="flex min-h-11 items-center border-b-2 border-transparent hover:border-line aria-[current=page]:border-ink"
+              >
+                Products
+              </NavLink>
+            )}
             <Link
               to="/cart"
-              className="flex min-h-11 items-center gap-2.5 underline-offset-4 hover:underline"
+              className="ml-auto flex min-h-11 items-center gap-2 underline-offset-4 hover:underline"
             >
-              <BasketIcon />
-              <span className="max-sm:sr-only">Cart</span>{' '}
+              <BagIcon />
+              <span className={isCart ? 'sr-only' : 'max-sm:sr-only'}>
+                Cart
+              </span>{' '}
               <span
-                className={`grid h-7 min-w-7 place-items-center rounded-full px-2 text-sm ${
+                className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-xs ${
                   itemCount > 0 ? 'bg-ink text-white' : 'bg-tile text-muted'
                 }`}
               >
@@ -53,6 +73,11 @@ export function Layout() {
             </Link>
           </nav>
         </div>
+        {isCart && (
+          <div className="pb-4 md:hidden">
+            <CheckoutSteps current="Cart" />
+          </div>
+        )}
       </header>
       <main
         id="content"

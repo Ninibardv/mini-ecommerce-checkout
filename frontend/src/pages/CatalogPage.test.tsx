@@ -126,14 +126,18 @@ it('shows all products when the category in the address is unknown', async () =>
   expect(await screen.findAllByRole('article')).toHaveLength(2);
 });
 
-it('marks the products link as current only in the catalog', async () => {
+it('replaces the products link with the order steps in the cart', async () => {
   mockProducts([mug]);
   renderApp('/?category=audio');
-  const products = screen.getByRole('link', { name: 'Products' });
 
-  expect(products).toHaveAttribute('aria-current', 'page');
+  expect(screen.getByRole('link', { name: 'Products' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  expect(screen.queryByRole('list', { name: 'Order steps' })).toBeNull();
 
   await userEvent.click(screen.getByRole('link', { name: 'Cart 0 items' }));
 
-  expect(products).not.toHaveAttribute('aria-current');
+  expect(screen.queryByRole('link', { name: 'Products' })).toBeNull();
+  expect(screen.getAllByRole('list', { name: 'Order steps' })).not.toEqual([]);
 });

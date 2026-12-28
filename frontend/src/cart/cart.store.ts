@@ -10,6 +10,7 @@ interface CartState {
   setQuantity: (productId: string, quantity: number) => void;
   acceptPrice: (productId: string, priceCents: number) => void;
   remove: (productId: string) => void;
+  clear: () => void;
 }
 
 export const useCartStore = create<CartState>()(
@@ -47,6 +48,8 @@ export const useCartStore = create<CartState>()(
         set(({ lines }) => ({
           lines: lines.filter((line) => line.productId !== productId),
         })),
+
+      clear: () => set({ lines: [] }),
     }),
     {
       name: 'cart',

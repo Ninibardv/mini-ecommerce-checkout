@@ -74,7 +74,27 @@ describe('with products', () => {
       screen.queryByRole('heading', { name: 'Mug' }),
     ).not.toBeInTheDocument();
     expect(await summary()).toHaveTextContent('Total$39.99');
-    expect(screen.getByRole('heading', { name: 'Your cart' })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: 'Cart' })).toHaveFocus();
+  });
+
+  it('clears the cart and keeps keyboard focus on the page', async () => {
+    renderApp('/cart');
+    await summary();
+
+    await click('Clear cart');
+
+    expect(screen.getByText('Your cart is empty.')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Clear cart' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Cart' })).toHaveFocus();
+    expect(useCartStore.getState().lines).toEqual([]);
+  });
+
+  it('shows the cart as the current order step', async () => {
+    renderApp('/cart');
+    await summary();
+
+    const [step] = screen.getAllByRole('listitem', { current: 'step' });
+    expect(step).toHaveTextContent('Cart');
   });
 });
 

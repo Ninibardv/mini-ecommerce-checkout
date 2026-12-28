@@ -14,7 +14,7 @@ export function OrderSummary({ cart }: OrderSummaryProps) {
   return (
     <section
       aria-labelledby="summary-heading"
-      className="rounded-2xl bg-tile p-6 sm:p-8 xl:sticky xl:top-32"
+      className="rounded-3xl bg-tile p-6 sm:p-8 xl:sticky xl:top-32 xl:col-start-2 xl:row-span-2 xl:row-start-1"
     >
       <h2 id="summary-heading" className="text-xl font-medium">
         Order summary
@@ -27,7 +27,7 @@ export function OrderSummary({ cart }: OrderSummaryProps) {
         {unavailableCount > 0 && (
           <div className="flex justify-between gap-4 text-muted">
             <dt>Unavailable ({formatItemCount(unavailableCount)})</dt>
-            <dd>Not included</dd>
+            <dd className="whitespace-nowrap">Not included</dd>
           </div>
         )}
         <div className="mt-6 flex items-baseline justify-between gap-4 border-t border-ink pt-5">
@@ -39,7 +39,7 @@ export function OrderSummary({ cart }: OrderSummaryProps) {
       </dl>
       {/* Order creation is connected in the checkout stage. */}
       <Button disabled className="mt-8 min-h-13 w-full text-base">
-        Place order
+        Continue to checkout
       </Button>
       <Link
         to="/"

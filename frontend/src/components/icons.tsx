@@ -20,13 +20,28 @@ function Icon({ children }: IconProps) {
   );
 }
 
-export function BasketIcon() {
+export function BagIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-6 shrink-0"
+    >
+      <path d="M5.2 8.5h13.6l-.9 10a2.2 2.2 0 0 1-2.2 2H8.3a2.2 2.2 0 0 1-2.2-2l-.9-10Z" />
+      <path d="M8.6 11.5V7a3.4 3.4 0 0 1 6.8 0v4.5" />
+    </svg>
+  );
+}
+
+export function ChevronIcon() {
   return (
     <Icon>
-      <path
-        d="M2.75 8h14.5M4 8l1.2 7.6a1.5 1.5 0 0 0 1.5 1.25h6.6a1.5 1.5 0 0 0 1.5-1.25L16 8M6 8l2.75-5M14 8l-2.75-5M8 11v2.75M12 11v2.75"
-        strokeLinejoin="round"
-      />
+      <path d="m8 5.5 4.5 4.5L8 14.5" />
     </Icon>
   );
 }

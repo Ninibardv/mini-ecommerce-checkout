@@ -18,11 +18,11 @@ export function CartItemRow({ item, onRemove }: CartItemRowProps) {
   const { line, product, lineTotalCents } = item;
 
   return (
-    <li className="border-b border-line py-6">
-      <div className="grid grid-cols-[4rem_1fr_auto] items-center gap-x-3 gap-y-3 [grid-template-areas:'photo_name_remove'_'photo_quantity_total'] min-[23rem]:grid-cols-[6rem_1fr_auto] min-[23rem]:gap-x-4 sm:grid-cols-[7rem_1fr_8rem_6.5rem_2.75rem] sm:gap-x-6 sm:[grid-template-areas:'photo_name_quantity_total_remove']">
+    <li className="rounded-2xl border border-line p-3 sm:rounded-3xl">
+      <div className="grid grid-cols-[4rem_1fr_auto] items-center gap-x-3 gap-y-3 [grid-template-areas:'photo_name_remove'_'quantity_quantity_total'] min-[23rem]:[grid-template-areas:'photo_name_remove'_'photo_quantity_total'] min-[23rem]:grid-cols-[6rem_1fr_auto] min-[23rem]:gap-x-4 sm:grid-cols-[7rem_1fr_8rem_6.5rem_2.75rem] sm:gap-x-6 sm:pr-2 sm:[grid-template-areas:'photo_name_quantity_total_remove']">
         <ProductPhoto
           product={product}
-          className="aspect-square self-start rounded-xl [grid-area:photo]"
+          className="aspect-square self-start rounded-xl [grid-area:photo] sm:rounded-2xl"
         />
         <div className="[grid-area:name]">
           <h2 className="leading-snug font-medium sm:text-lg">
@@ -49,7 +49,7 @@ export function CartItemRow({ item, onRemove }: CartItemRowProps) {
         </p>
         <Button
           variant="icon"
-          className="self-start justify-self-end [grid-area:remove] max-sm:-mt-2 max-sm:-mr-3 sm:self-center"
+          className="self-start justify-self-end text-danger [grid-area:remove] max-sm:-mt-2 max-sm:-mr-1 sm:self-center"
           aria-label={`Remove ${product.name}`}
           onClick={() => onRemove(product.id)}
         >

@@ -18,21 +18,21 @@ export function QuantityInput({
     <div
       role="group"
       aria-label={`Quantity of ${productName}`}
-      className="inline-flex items-center rounded-lg border border-line"
+      className="inline-flex items-center"
     >
       <Button
-        variant="icon"
+        variant="round"
         aria-label={`Decrease quantity of ${productName}`}
         disabled={quantity <= 1}
         onClick={() => onChange(quantity - 1)}
       >
         <MinusIcon />
       </Button>
-      <span aria-live="polite" className="min-w-8 text-center font-medium">
+      <span aria-live="polite" className="min-w-9 text-center font-medium">
         {quantity}
       </span>
       <Button
-        variant="icon"
+        variant="round"
         aria-label={`Increase quantity of ${productName}`}
         disabled={quantity >= max}
         onClick={() => onChange(quantity + 1)}
