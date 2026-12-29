@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query';
 import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -41,6 +42,25 @@ it('shows an error and loads the products after a retry', async () => {
 
   mockProducts([mug]);
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+  expect(await screen.findByRole('article')).toBeInTheDocument();
+});
+
+it('shows an error without a connection and recovers when it returns', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))),
+  );
+  onlineManager.setOnline(false);
+  try {
+    renderApp('/');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Products could not be loaded',
+    );
+    mockProducts([mug]);
+  } finally {
+    act(() => onlineManager.setOnline(true));
+  }
 
   expect(await screen.findByRole('article')).toBeInTheDocument();
 });

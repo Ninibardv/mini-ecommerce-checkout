@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
+import type { ApiError } from '../api/client';
 import { isRejected, usePlaceOrder } from '../api/orders';
 import { type Product, useProducts } from '../api/products';
 import { buildCart, countUnits } from '../cart/build-cart';
@@ -50,7 +51,14 @@ function CheckoutContent() {
     return <CartSkeleton label="Opening your order" />;
   }
   if (lines.length === 0 && !unconfirmed) {
-    return (
+    return isRejected(placeOrder.error) ? (
+      <StatusMessage
+        role="alert"
+        title={<h1>Your order was not placed</h1>}
+        description={describeRejection(placeOrder.error)}
+        action={<LinkButton to="/">Browse products</LinkButton>}
+      />
+    ) : (
       <StatusMessage
         title={<h1>Nothing to order yet</h1>}
         description="Your cart is empty."
@@ -235,14 +243,17 @@ const rejectionReasons: Record<string, string> = {
   PRODUCT_NOT_FOUND: 'A product in your order is no longer sold.',
 };
 
+function describeRejection({ code }: ApiError): string {
+  const reason = rejectionReasons[code] ?? 'Your order was not accepted.';
+  return `${reason} Nothing was ordered.`;
+}
+
 function describeProblem(
   error: Error | null,
   hasProblems: boolean,
 ): string | null {
   if (isRejected(error)) {
-    const reason =
-      rejectionReasons[error.code] ?? 'Your order was not accepted.';
-    return `${reason} Nothing was ordered. Review your cart, then try again.`;
+    return `${describeRejection(error)} Review your cart, then try again.`;
   }
   if (error) {
     return 'Your order was not sent. Check that your browser allows this site to save data, then try again.';

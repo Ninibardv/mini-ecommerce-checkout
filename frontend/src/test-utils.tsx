@@ -1,9 +1,10 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { vi } from 'vitest';
 import type { Order } from './api/orders';
 import type { Product } from './api/products';
+import { createQueryClient } from './api/query-client';
 import { routes } from './routes';
 
 export const mug: Product = {
@@ -33,9 +34,7 @@ export function mockProducts(products: Product[]) {
 }
 
 export function renderApp(path: string) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
+  const queryClient = createQueryClient(false);
   render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider

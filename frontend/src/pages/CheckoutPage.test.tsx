@@ -175,6 +175,23 @@ describe('when the outcome is unknown', () => {
     expect(api.requestsTo(CREATE)).toHaveLength(2);
   });
 
+  it('explains a rejection after the cart was cleared', async () => {
+    const api = setup(connectionLost);
+    renderApp('/checkout');
+    await userEvent.click(await button('Place order'));
+    await button('Try again');
+    act(() => useCartStore.getState().clear());
+
+    api.replies[CREATE] = apiError(409, 'INSUFFICIENT_STOCK');
+    await userEvent.click(await button('Try again'));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Your order was not placed');
+    expect(alert).toHaveTextContent(/no longer enough stock/);
+    expect(screen.getByRole('link', { name: 'Browse products' })).toBeVisible();
+    expect(readPendingOrder()).toBeNull();
+  });
+
   it('allows a new order with a new key and token once it is rejected', async () => {
     const api = setup(connectionLost);
     renderApp('/checkout');
